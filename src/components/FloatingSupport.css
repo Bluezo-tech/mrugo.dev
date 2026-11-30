@@ -29,7 +29,6 @@
   border-radius: 50%;
   background: #fff;
   box-shadow: 0 7px 24px #17171720;
-  animation: floating-support-breathe 4.5s ease-in-out infinite;
   transition: translate .8s cubic-bezier(.22,1,.36,1);
 }
 .floating-payment-support.is-showing-label .floating-payment-support-icon { translate: -112px 0; }

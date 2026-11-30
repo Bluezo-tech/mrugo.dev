@@ -76,7 +76,7 @@ export default function FloatingSupport() {
         x: Math.max(120, Math.min(window.innerWidth - 62, avatar.left + (avatar.width - (window.innerWidth <= 600 ? 48 : 54)) / 2)),
         y: Math.max(8, Math.min(window.innerHeight - 62, avatar.top - 64)),
       }
-      setAutomaticPosition(previous => previous?.x === next.x && previous?.y === next.y ? previous : next)
+      setAutomaticPosition(previous => previous ?? next)
     }
     placeAboveAvatar()
     const interval = window.setInterval(placeAboveAvatar, 800)
