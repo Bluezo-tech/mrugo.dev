@@ -6,11 +6,12 @@ export default function Privacy() {
       <p className="section-intro">How Mr Ugo and Bluezo Tech handle information you share through this portfolio.</p>
     </div>
     <div className="content-panel" style={{ maxWidth: 850, margin: '0 auto', padding: 'clamp(24px, 5vw, 48px)' }}>
-      <p>Last updated: 29 November 2026</p>
+      <p>Last updated: 30 November 2026</p>
       <h2>What we collect</h2>
       <p>When you use Contact or Hire Me, we collect the details you submit, such as your name, email address, phone or WhatsApp number, and message. When you use Bluezo AI, your conversation and a session identifier are sent to the chat service. Voice notes are sent for transcription when you choose to record one. For a payment, we receive its reference, amount, status, and the contact details you provide; the payment provider handles your card or bank details.</p>
       <h2>Why we use it</h2>
       <p>We use this information to answer enquiries, discuss projects, operate the assistant, process and verify payments, provide receipts, prevent abuse, and keep the site working. Bluezo AI conversations may be saved and reviewed to understand what visitors ask, spot problems, and update the assistant's answers. Contact and Hire Me enquiries may produce an email acknowledgement and a private alert to Ugo.</p>
+      <p>We also measure aggregate visits and page views to understand how the public portfolio is used and improve it. These traffic reports are not used to identify individual visitors.</p>
       <h2>Services involved</h2>
       <p>We use trusted service providers to host the site, store enquiries and payment records, deliver private notifications, process payments, generate assistant replies, and transcribe voice notes. They receive only the information needed for those services. Payment card and bank details are handled by the payment provider rather than stored by this site.</p>
       <h2>Information on your device</h2>
