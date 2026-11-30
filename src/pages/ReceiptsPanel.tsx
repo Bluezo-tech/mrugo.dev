@@ -30,7 +30,7 @@ export default function ReceiptsPanel() {
 
   if (loading) return <div className="admin-panel"><p>Loading receipts…</p></div>
   if (error) return <div className="admin-panel"><p>{error}</p></div>
-  if (!receipts.length) return <div className="admin-panel"><h2>No receipts yet</h2><p>Verified payments will appear here once checkout and its server verification are connected.</p></div>
+  if (!receipts.length) return <div className="admin-panel admin-empty admin-receipts-empty"><div className="admin-receipts-empty-top"><span>PAYMENT LEDGER</span><strong>0 verified receipts</strong></div><div className="admin-empty-icon" aria-hidden="true">↗</div><h2>Ready for the first receipt.</h2><p>Verified Support payments will appear here with the buyer, amount, and a downloadable receipt.</p></div>
   return <div className="admin-inquiries">{receipts.map((receipt) => {
     const amount = new Intl.NumberFormat('en-NG', { style: 'currency', currency: receipt.currency }).format(receipt.amount_minor / 100)
     return <article className="admin-panel admin-receipt" key={receipt.id}>

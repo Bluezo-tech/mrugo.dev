@@ -1,0 +1,90 @@
+.floating-payment-support {
+  position: fixed;
+  z-index: 92;
+  right: 20px;
+  bottom: 174px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  width: 54px;
+  height: 54px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #262a2e;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  transition: opacity .8s ease;
+}
+.floating-payment-support.is-hidden { opacity: 0; pointer-events: none; }
+.floating-payment-support-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border: 1px solid #eadde0;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 7px 24px #17171720;
+  animation: floating-support-breathe 4.5s ease-in-out infinite;
+  transition: translate .8s cubic-bezier(.22,1,.36,1);
+}
+.floating-payment-support.is-showing-label .floating-payment-support-icon { translate: -112px 0; }
+.floating-payment-support-icon svg { width: 26px; height: 26px; overflow: visible; }
+.floating-payment-support.is-showing-label .floating-payment-support-icon svg circle {
+  animation: floating-support-coin-drop 1.1s cubic-bezier(.22,.8,.25,1) both;
+}
+.floating-payment-support.is-showing-label .floating-payment-support-icon svg circle:nth-of-type(2) { animation-delay: .22s; }
+.floating-payment-support.is-closing-label .floating-payment-support-icon svg circle {
+  animation: floating-support-coin-return .85s ease-in-out both;
+}
+.floating-payment-support.is-closing-label .floating-payment-support-icon svg circle:nth-of-type(2) { animation-delay: .08s; }
+body:has(.bluezo-chat-window) .floating-payment-support,
+body:has(.bluezo-call-panel) .floating-payment-support { opacity: 0; pointer-events: none; }
+.floating-payment-support-label {
+  position: absolute;
+  right: 0;
+  padding: 10px 13px;
+  border: 1px solid #eadde0;
+  border-radius: 999px;
+  background: #fff;
+  color: #2a2527;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 7px 24px #17171716;
+  opacity: 0;
+  clip-path: inset(0 0 0 100% round 999px);
+  pointer-events: none;
+  transition: clip-path .8s cubic-bezier(.22,1,.36,1), opacity .8s ease;
+}
+.floating-payment-support.is-showing-label .floating-payment-support-label {
+  opacity: 1;
+  clip-path: inset(0 0 0 0 round 999px);
+}
+@keyframes floating-support-breathe { 50% { transform: translateY(-3px); } }
+@keyframes floating-support-coin-drop {
+  0% { opacity: 0; transform: translateY(-9px); }
+  60% { opacity: 1; transform: translateY(2px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+@keyframes floating-support-coin-return {
+  0% { opacity: 1; transform: translateY(0); }
+  55% { opacity: 0; transform: translateY(-8px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+@media (max-width: 600px) {
+  .floating-payment-support { right: 14px; bottom: calc(155px + env(safe-area-inset-bottom)); }
+  .floating-payment-support-icon, .floating-payment-support { width: 48px; height: 48px; }
+  .floating-payment-support-icon svg { width: 23px; height: 23px; }
+  .floating-payment-support.is-showing-label .floating-payment-support-icon { translate: -104px 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .floating-payment-support-icon { animation: none; }
+  .floating-payment-support.is-showing-label .floating-payment-support-icon svg circle { animation: none; }
+  .floating-payment-support.is-closing-label .floating-payment-support-icon svg circle { animation: none; }
+  .floating-payment-support-label { transition: none; }
+}

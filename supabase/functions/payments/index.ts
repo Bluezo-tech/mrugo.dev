@@ -1,4 +1,5 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.119.0'
+import { notifyTelegram } from '../_shared/telegram.ts'
 
 const encoder = new TextEncoder()
 const hex = (bytes: ArrayBuffer) => [...new Uint8Array(bytes)].map((n) => n.toString(16).padStart(2, '0')).join('')
@@ -71,8 +72,17 @@ async function settle(db: ReturnType<typeof database>, reference: string) {
     status: 'paid', verified_at: verifiedAt, test_mode: order.test_mode,
   }, { onConflict: 'provider,provider_reference' })
   if (receiptError) throw receiptError
-  const { error: updateError } = await db.from('portfolio_payment_orders').update({ status: 'paid', verified_at: verifiedAt }).eq('id', order.id).eq('status', 'pending')
+  const { data: newlyPaid, error: updateError } = await db.from('portfolio_payment_orders').update({ status: 'paid', verified_at: verifiedAt }).eq('id', order.id).eq('status', 'pending').select('id').maybeSingle()
   if (updateError) throw updateError
+  if (newlyPaid) EdgeRuntime.waitUntil(notifyTelegram([
+    order.kind === 'support' ? 'New support payment' : 'New purchase payment',
+    `Supporter: ${order.buyer_name || 'Not provided'}`,
+    `Amount: ${order.currency} ${(order.amount_minor / 100).toFixed(2)}`,
+    `For: ${order.item_title}`,
+    `Reference: ${reference}`,
+    `Paid: ${verifiedAt}`,
+    `Mode: ${order.test_mode ? 'Test' : 'Live'}`,
+  ].join('\n'), 'receipt'))
   return { state: 'paid', order: { ...order, verified_at: verifiedAt } }
 }
 async function checkSignature(raw: Uint8Array, header: string | null) {
@@ -200,6 +210,16 @@ Deno.serve(async (req) => {
         name: paidOrder?.buyer_name, email: paidOrder?.buyer_email, amount_minor: paidOrder?.amount_minor,
         currency: paidOrder?.currency, selected_usd_amount: paidOrder?.selected_usd_amount, verified_at: paidOrder?.verified_at,
         test: paidOrder?.test_mode }, origin)
+    } catch { return respond(503, { error: 'Verification is temporarily unavailable.' }, origin) }
+  }
+  if (path === 'recover-status') {
+    const reference = input.reference
+    if (typeof reference !== 'string' || !/^ugo-[0-9a-f]{20}$/.test(reference)) return respond(400, { error: 'Invalid payment reference.' }, origin)
+    const { data: order } = await db.from('portfolio_payment_orders').select('kind').eq('reference', reference).maybeSingle()
+    if (!order || order.kind !== 'support') return respond(404, { error: 'Payment reference not found.' }, origin)
+    try {
+      const result = await settle(db, reference)
+      return respond(200, { status: result.state === 'paid' ? 'paid' : 'pending' }, origin)
     } catch { return respond(503, { error: 'Verification is temporarily unavailable.' }, origin) }
   }
   if (path === 'download') {

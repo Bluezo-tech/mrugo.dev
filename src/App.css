@@ -259,7 +259,7 @@ main {
   letter-spacing: -0.04em;
 }
 
-.hero-section h1 span {
+.hero-section h1 .hero-type-highlight {
   background: linear-gradient(
     90deg,
     var(--accent-from),
@@ -270,6 +270,16 @@ main {
   -webkit-background-clip: text;
   color: transparent;
 }
+
+.hero-type-main,.hero-type-highlight{display:inline-block;max-width:100%;clip-path:inset(0 100% 0 0)}
+.hero-type-main{animation:hero-type-main-loop 6s steps(18,end) infinite}
+.hero-type-highlight{animation:hero-type-highlight-loop 6s steps(13,end) infinite}
+@keyframes hero-type-main-loop{0%{clip-path:inset(0 100% 0 0)}20%,86%{clip-path:inset(0 0 0 0)}98%,100%{clip-path:inset(0 100% 0 0)}}
+@keyframes hero-type-highlight-loop{0%,20%{clip-path:inset(0 100% 0 0)}35%,86%{clip-path:inset(0 0 0 0)}98%,100%{clip-path:inset(0 100% 0 0)}}
+@media(prefers-reduced-motion:reduce){.hero-type-main,.hero-type-highlight{animation:none;clip-path:none}}
+.hero-headline-preview h1 .hero-type-main,.hero-headline-preview h1 .hero-type-highlight{display:block;clip-path:none;animation:none;min-height:1em}
+.hero-headline-preview h1 .hero-type-highlight{min-height:1.1em}
+@media(max-width:700px){.hero-headline-preview-long h1 .hero-type-highlight{font-size:clamp(1.25rem,5.3vw,2rem);white-space:nowrap}}
 
 .hero-description {
   max-width: 580px;
@@ -3915,7 +3925,8 @@ a.project-card {
   line-height: 1.08;
   letter-spacing: -.045em;
 }
-.about-page-copy h1 span { color: var(--accent); }
+.about-page-copy h1 span { display: block; color: var(--accent); }
+.about-page-copy h1 .about-headline-lead { color: inherit; }
 .about-page-copy > p:not(.section-label) {
   max-width: 540px;
   margin: 0;
@@ -3946,6 +3957,7 @@ a.project-card {
 @media (max-width: 600px) {
   .about-page-intro { padding-top: 18px; padding-bottom: 38px; gap: 18px; }
   .about-page-copy h1 { max-width: 350px; font-size: clamp(1.95rem, 8vw, 2.35rem); }
+  .about-page-copy h1 .about-headline-lead { font-size: clamp(1.55rem, 6.3vw, 2.35rem); white-space: nowrap; }
   .about-page-copy > p:not(.section-label) { max-width: 350px; font-size: 15px; line-height: 1.6; }
   .about-page-intro .about-page-actions { width: min(100%, 340px); gap: 10px; }
   .about-page-intro .about-page-actions .hero-secondary-button { order: 1; }
@@ -4437,3 +4449,32 @@ a.contact-line-item {
   .payment-receipt-actions button{width:100%;min-height:44px}
   .payment-return .hero-actions>*{width:100%;max-width:100%;box-sizing:border-box}
 }
+
+/* A quiet receipt surface lets the confirmation carry the motion. */
+.payment-return{box-sizing:border-box;min-height:calc(100dvh - 80px);padding-top:clamp(42px,7vw,86px);padding-bottom:90px;background:#fff}
+.payment-return .section-head{max-width:700px}
+.payment-return-content>h1{max-width:660px;margin:15px auto 13px;font-size:clamp(2.2rem,5.2vw,4.2rem);line-height:1.08;letter-spacing:-.055em}
+.payment-return-content>.section-intro{margin:0 auto;color:#626976;line-height:1.55}
+.payment-return .section-label{display:inline-flex;margin:0;background:#f8eef0;border-color:#edced2;color:#7b1720}
+.payment-success-mark{position:relative;display:grid;place-items:center;width:112px;height:112px;margin:0 auto 28px;border-radius:50%;background:#f9e9eb;color:#7b1720;animation:payment-mark-arrive .6s cubic-bezier(.18,.8,.2,1.2) both}
+.payment-success-orbit{position:absolute;inset:-7px;border:2px solid transparent;border-top-color:#7b1720;border-right-color:#cc9299;border-radius:50%;animation:payment-orbit .9s cubic-bezier(.25,.75,.25,1) both}
+.payment-success-letter{font-size:48px;font-weight:800;line-height:1;animation:payment-letter-leave .38s ease .83s forwards}
+.payment-success-check{position:absolute;width:25px;height:44px;margin-top:-9px;border-right:6px solid #7b1720;border-bottom:6px solid #7b1720;border-radius:2px;opacity:0;transform:rotate(45deg) scale(.35);animation:payment-check-land .55s cubic-bezier(.2,1.6,.3,1) 1.02s forwards}
+.payment-success-mark i{position:absolute;width:5px;height:20px;border-radius:99px;background:#bb7680;opacity:0;animation:payment-spark .6s ease-out 1.12s both}
+.payment-success-mark i:nth-of-type(1){top:-13px;left:53px;--spark-x:0px;--spark-y:-17px}
+.payment-success-mark i:nth-of-type(2){top:46px;right:-14px;transform:rotate(90deg);--spark-x:16px;--spark-y:0px}
+.payment-success-mark i:nth-of-type(3){bottom:-13px;left:53px;--spark-x:0px;--spark-y:17px}
+.payment-success-mark i:nth-of-type(4){top:46px;left:-14px;transform:rotate(90deg);--spark-x:-16px;--spark-y:0px}
+.payment-receipt-card{width:min(100%,620px);margin-top:38px;padding:25px 0 0;border:0;border-top:1px solid #e7e8ea;border-radius:0;box-shadow:none;background:transparent}
+.payment-receipt-top strong{font-size:1rem}.payment-receipt-top span{color:#7b1720;background:#f8eef0}
+.payment-receipt-label{margin-top:27px}.payment-receipt-amount{color:#7b1720;font-size:clamp(2.15rem,5vw,3.1rem)}
+.payment-receipt-card dl{border-top:1px solid #e7e8ea}.payment-receipt-card dl div{border-bottom:1px solid #f0f0f1}
+.payment-receipt-actions button:first-child{background:#7b1720;border-color:#7b1720}
+.payment-receipt-actions button:hover{box-shadow:0 6px 18px rgba(123,23,32,.12)}
+@keyframes payment-mark-arrive{from{opacity:0;transform:translateY(20px) scale(.7)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes payment-orbit{from{opacity:0;transform:rotate(-180deg) scale(.75)}to{opacity:1;transform:rotate(180deg) scale(1)}}
+@keyframes payment-letter-leave{to{opacity:0;transform:scale(.35)}}
+@keyframes payment-check-land{to{opacity:1;transform:rotate(45deg) scale(1)}}
+@keyframes payment-spark{30%{opacity:1}100%{opacity:0;translate:var(--spark-x) var(--spark-y)}}
+@media(max-width:600px){.payment-return{width:100%;padding:38px 18px 70px}.payment-success-mark{width:96px;height:96px;margin-bottom:23px}.payment-success-letter{font-size:41px}.payment-return-content>h1{font-size:clamp(2rem,9vw,2.8rem)}.payment-receipt-card{margin-top:30px;padding-top:21px}}
+@media(prefers-reduced-motion:reduce){.payment-success-mark,.payment-success-orbit,.payment-success-letter,.payment-success-check,.payment-success-mark i{animation:none}.payment-success-letter{opacity:0}.payment-success-check{opacity:1;transform:rotate(45deg) scale(1)}.payment-success-mark i{display:none}}

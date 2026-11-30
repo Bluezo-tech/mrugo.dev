@@ -1,4 +1,5 @@
 import { BrowserRouter, Routes, Route, Link, Navigate, useLocation } from 'react-router-dom'
+import Privacy from './pages/Privacy'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import Experience, { BluezoComingSoon } from './pages/Experience'
 import Projects from './pages/Projects'
@@ -26,6 +27,7 @@ import './catalog.css'
 import './components/HeroPhone.css'
 import './refined-theme.css'
 import './theme.css'
+import './portfolio-inspiration.css'
 import profilePhoto from './assets/images/ugo-profile.jpeg'
 import { defaultHero, getHeroContent } from './lib/siteContent'
 import { getPublishedProducts, type Product } from './lib/products'
@@ -53,10 +55,39 @@ function RouteMetadata() {
 
 function Home() {
   const [hero, setHero] = useState(defaultHero)
+  const previewLines = [
+    [hero.headline, hero.highlight],
+    ['I build web applications', 'that make work easier.'],
+    ['I build digital tools', 'for everyday challenges.'],
+  ] as const
+  const [previewIndex, setPreviewIndex] = useState(0)
+  const [previewCharacters, setPreviewCharacters] = useState(0)
+  const [previewDeleteCount, setPreviewDeleteCount] = useState(0)
+  const [previewPhase, setPreviewPhase] = useState<'typing' | 'holding' | 'deleting'>('typing')
   const [sourceProducts, setSourceProducts] = useState<Product[]>([])
   const [ebooks, setEbooks] = useState<Product[]>([])
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null)
   const displayPrice = useCatalogPrice()
+
+  useEffect(() => {
+    const text = previewLines[previewIndex].join(' ')
+    const timer = window.setTimeout(() => {
+      if (previewPhase === 'typing') {
+        if (previewCharacters < text.length) setPreviewCharacters(previewCharacters + 1)
+        else setPreviewPhase('holding')
+      } else if (previewPhase === 'holding') {
+        setPreviewPhase('deleting')
+      } else if (previewDeleteCount < Math.max(...previewLines[previewIndex].map((line) => line.length))) {
+        setPreviewDeleteCount(previewDeleteCount + 1)
+      } else {
+        setPreviewIndex((previewIndex + 1) % previewLines.length)
+        setPreviewCharacters(0)
+        setPreviewDeleteCount(0)
+        setPreviewPhase('typing')
+      }
+    }, previewPhase === 'holding' ? 3000 : previewPhase === 'deleting' ? 30 : 42)
+    return () => window.clearTimeout(timer)
+  }, [hero.headline, hero.highlight, previewIndex, previewCharacters, previewDeleteCount, previewPhase])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -73,9 +104,10 @@ function Home() {
 
   return (
     <main>
-      <section className={`hero-section${hero.headlineSize === 'large' ? ' hero-section--large' : ''}`} id="home">
+      <section className={`hero-section hero-headline-preview${hero.headlineSize === 'large' ? ' hero-section--large' : ''}${previewIndex === 2 ? ' hero-headline-preview-long' : ''}`} id="home">
         <h1>
-          {hero.headline} <span>{hero.highlight}</span>
+            <span className="hero-type-main">{previewLines[previewIndex][0].slice(0, previewPhase === 'deleting' ? Math.max(0, previewLines[previewIndex][0].length - previewDeleteCount) : previewCharacters)}</span>
+            <span className="hero-type-highlight">{previewLines[previewIndex][1].slice(0, previewPhase === 'deleting' ? Math.max(0, previewLines[previewIndex][1].length - previewDeleteCount) : Math.max(0, previewCharacters - previewLines[previewIndex][0].length - 1))}</span>
         </h1>
 
         <div className="hero-right">
@@ -193,6 +225,7 @@ function App() {
           <Route path="/classes" element={<Classes />} />
           <Route path="/socials" element={<main><h1 className="sr-only">Social media</h1><SocialsSection /></main>} />
           <Route path="/hire" element={<Hire />} />
+          <Route path="/privacy" element={<Privacy />} />
           <Route path="/payment/return" element={<PaymentReturn />} />
           <Route path="/p/:slug" element={<ManagedPage />} />
           <Route path="*" element={<NotFound />} />

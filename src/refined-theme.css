@@ -41,7 +41,7 @@ body::before {
   .site-header-inner { padding: 9px 16px; gap: 10px; }
 }
 
-.hero-section h1 span,
+.hero-section h1 .hero-type-highlight,
 .gold-text,
 .stat-value {
   background: none;

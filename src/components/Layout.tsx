@@ -6,7 +6,8 @@ import useScrollReveal from '../hooks/useScrollReveal'
 import CmsBridge from './CmsBridge'
 import CmsBlocks from './CmsBlocks'
 import SiteDesignBridge from './SiteDesignBridge'
-import SupportNudge from './SupportNudge'
+import BluezoChat from './BluezoChat'
+import FloatingSupport from './FloatingSupport'
 import NotFound from '../pages/NotFound'
 import { loadHiddenPages } from '../lib/cmsPages'
 
@@ -45,7 +46,8 @@ function Layout() {
       <SiteFooter />
       <CmsBridge />
       <SiteDesignBridge />
-      <SupportNudge />
+      <BluezoChat />
+      <FloatingSupport />
     </>
   )
 }

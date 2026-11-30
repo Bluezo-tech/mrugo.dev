@@ -14,6 +14,7 @@ import { useSupportCurrency } from "../hooks/useSupportCurrency";
 
 type SupportModalProps = {
   onClose: () => void;
+  inline?: boolean;
   initialCurrency?: SupportCurrency;
   initialAmount?: number;
   presetAmounts?: number[];
@@ -21,6 +22,7 @@ type SupportModalProps = {
 
 export default function SupportModal({
   onClose,
+  inline = false,
   initialCurrency,
   initialAmount,
   presetAmounts,
@@ -42,6 +44,24 @@ export default function SupportModal({
   );
   const amountRef = useRef<HTMLInputElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+  const historyToken = useRef(`support-${Date.now()}-${Math.random()}`);
+
+  useEffect(() => {
+    if (inline) return;
+    const token = historyToken.current;
+    window.history.pushState({ ...window.history.state, supportModal: token }, "", window.location.href);
+    const closeOnBack = () => onCloseRef.current();
+    window.addEventListener("popstate", closeOnBack);
+    return () => window.removeEventListener("popstate", closeOnBack);
+  }, [inline]);
+
+  function closeModal() {
+    if (inline) { onCloseRef.current(); return; }
+    if (window.history.state?.supportModal === historyToken.current) window.history.back();
+    else onCloseRef.current();
+  }
 
   useEffect(() => {
     const timer = window.setTimeout(() => setReady(true), 900);
@@ -81,8 +101,9 @@ export default function SupportModal({
   }, [initialCurrency, currency]);
 
   useEffect(() => {
+    if (inline) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") closeModal();
     };
     const onResize = () => setViewportHeight(window.innerHeight);
     document.addEventListener("keydown", onKey);
@@ -99,7 +120,7 @@ export default function SupportModal({
       body.style.overflow = previousBodyOverflow;
       root.style.overflow = previousRootOverflow;
     };
-  }, [onClose]);
+  }, [inline]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -144,15 +165,15 @@ export default function SupportModal({
     }
   }
 
-  return createPortal(
+  const content = (
     <div
-      className="co-overlay"
-      role="dialog"
-      aria-modal="true"
+      className={inline ? 'co-overlay co-overlay--inline' : 'co-overlay'}
+      role={inline ? undefined : 'dialog'}
+      aria-modal={inline ? undefined : 'true'}
       aria-label="Support Mr Ugo"
       style={{ "--co-h": `${viewportHeight}px`, "--kb": "0px" } as CSSProperties}
       onMouseDown={(e) => {
-        if (e.target === e.currentTarget) onClose();
+        if (e.target === e.currentTarget) closeModal();
       }}
     >
       <span className="co-fill" aria-hidden="true" />
@@ -166,7 +187,7 @@ export default function SupportModal({
           <button
             type="button"
             className="co-close"
-            onClick={onClose}
+            onClick={closeModal}
             aria-label="Close"
           >
             <CloseIcon className="co-close-icon" />
@@ -254,7 +275,7 @@ export default function SupportModal({
           <p className="sup-payment-methods">Secure checkout by Paystack</p>
         </div>
       </form> : <div className="support-loading" role="status">One moment...</div>}
-    </div>,
-    document.body,
+    </div>
   );
+  return inline ? content : createPortal(content, document.body);
 }

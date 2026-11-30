@@ -8,6 +8,17 @@ type StartPayment =
 
 async function paymentRequest<T>(action: string, body: object): Promise<T> {
   if (!supabase) throw new Error('Payments are not configured yet.')
+  if (import.meta.env.DEV) {
+    const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY
+    const response = await fetch(`/api/payments/${action}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: key, Authorization: `Bearer ${key}` },
+      body: JSON.stringify(body),
+    })
+    const data = await response.json().catch(() => ({}))
+    if (!response.ok) throw new Error(typeof data.error === 'string' ? data.error : 'Payment is unavailable. Please try again.')
+    return data as T
+  }
   const { data, error } = await supabase.functions.invoke(`payments/${action}`, { body })
   if (error) {
     const response = (error as { context?: Response }).context
@@ -38,6 +49,10 @@ export async function supportRegion(): Promise<string | null> {
 export async function paymentStatus(reference: string, access: string) {
   return paymentRequest<{ status: 'paid' | 'pending'; kind?: string; title?: string; name?: string;
     email?: string; amount_minor?: number; currency?: string; selected_usd_amount?: number | null; verified_at?: string; test?: boolean }>('status', { reference, access })
+}
+
+export async function recoverSupportPaymentStatus(reference: string) {
+  return paymentRequest<{ status: 'paid' | 'pending' }>('recover-status', { reference })
 }
 
 export function paidReceiptFromStatus(reference: string, result: Awaited<ReturnType<typeof paymentStatus>>): PaidReceipt | null {

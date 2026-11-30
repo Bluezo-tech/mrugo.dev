@@ -1,19 +1,34 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { paidReceiptFromStatus, paymentDownload, paymentStatus } from '../lib/payments'
+import { paidReceiptFromStatus, paymentDownload, paymentStatus, recoverSupportPaymentStatus } from '../lib/payments'
 import { downloadReceipt, receiptAmount, receiptPdf, type PaidReceipt } from '../lib/receipt'
 
 export default function PaymentReturn() {
   const [params] = useSearchParams()
+  const preview = import.meta.env.DEV && params.get('preview') === 'success'
   const reference = params.get('reference') || ''
-  const [status, setStatus] = useState('Checking your payment…')
-  const [paid, setPaid] = useState(false)
+  const [status, setStatus] = useState(preview ? 'This is a local design preview. No payment was made.' : 'Checking your payment…')
+  const [paid, setPaid] = useState(preview)
   const [downloadable, setDownloadable] = useState(false)
-  const [receipt, setReceipt] = useState<PaidReceipt | null>(null)
+  const [receipt, setReceipt] = useState<PaidReceipt | null>(preview ? {
+    reference: 'LOCAL-PREVIEW', title: 'Support Mr Ugo', name: 'Preview visitor',
+    email: 'preview@example.com', amount_minor: 200000, currency: 'NGN',
+    verified_at: new Date().toISOString(), test: true,
+  } : null)
   const access = reference ? sessionStorage.getItem(`payment:${reference}`) : null
 
   useEffect(() => {
-    if (!reference || !access) { setStatus('We could not find this checkout on this device. If you paid, contact us with your payment reference.'); return }
+    if (preview) return
+    if (!reference) { setStatus('We could not find a payment reference.'); return }
+    if (!access) {
+      let active = true
+      void recoverSupportPaymentStatus(reference).then((result) => {
+        if (!active) return
+        if (result.status === 'paid') { setPaid(true); setStatus('Payment confirmed. Thank you for supporting my work.') }
+        else setStatus('Payment is not confirmed yet. If you paid, check again shortly.')
+      }).catch(() => { if (active) setStatus('We could not verify this payment yet. Contact us with your payment reference.') })
+      return () => { active = false }
+    }
     let active = true
     void paymentStatus(reference, access).then((result) => {
       if (!active) return
@@ -28,7 +43,7 @@ export default function PaymentReturn() {
       } else setStatus('Payment is not confirmed yet. If you completed checkout, wait a moment and check again.')
     }).catch((error) => { if (active) setStatus(error instanceof Error ? error.message : 'Could not check payment yet.') })
     return () => { active = false }
-  }, [reference, access])
+  }, [reference, access, preview])
 
   async function download() {
     if (!access) return
@@ -62,9 +77,10 @@ export default function PaymentReturn() {
 
   return <main className="page-section payment-return" id="content">
     <div className="section-head payment-return-content">
-      <p className="section-label">PAYMENT</p>
-      <h1>{paid ? 'Thank you for your support.' : 'Payment status'}</h1>
-      <p className="section-intro" role="status">{status}</p>
+      {paid && <div className="payment-success-mark" aria-hidden="true"><span className="payment-success-orbit" /><span className="payment-success-letter">U</span><span className="payment-success-check" /><i /><i /><i /><i /></div>}
+      <p className="section-label">{paid ? 'PAYMENT CONFIRMED' : 'PAYMENT'}</p>
+      <h1>{paid ? downloadable ? 'Thank you for your purchase.' : 'Thank you for supporting my work.' : 'Payment status'}</h1>
+      <p className="section-intro" role="status">{paid && !preview ? 'Your payment is confirmed. I appreciate your support.' : status}</p>
       {receipt && <div className="payment-receipt-card">
         <div className="payment-receipt-top"><strong>Mr Ugo</strong><span>{receipt.test ? 'Test payment · Paid' : 'Paid'}</span></div>
         <p className="payment-receipt-label">{receipt.selected_usd_amount ? `You selected $${receipt.selected_usd_amount}` : 'Payment confirmation'}</p>

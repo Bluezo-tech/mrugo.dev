@@ -27,7 +27,7 @@ function AboutSection() {
       <div className="section-head">
         <p className="section-label">A LITTLE ABOUT ME</p>
         <h2>
-          Technology, creativity, and{' '}
+          Technology, creativity, and{'\u00a0'}
           <span className="gold-text">building things that matter.</span>
         </h2>
       </div>

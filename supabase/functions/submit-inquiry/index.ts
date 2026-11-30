@@ -1,4 +1,6 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.119.0'
+import { notifyTelegram } from '../_shared/telegram.ts'
+import { acknowledgeInquiry } from '../_shared/inquiryAcknowledgement.ts'
 
 const allowedReplyMethods = new Set(['Email', 'WhatsApp', 'Phone call'])
 const encoder = new TextEncoder()
@@ -111,6 +113,21 @@ Deno.serve(async (req) => {
   }).select('id').single()
   if (error || !saved) return reply(503, { error: 'Could not save your message. Please try again.' }, origin)
   // Saving the enquiry is the source of truth. A notification failure must not lose it.
+  EdgeRuntime.waitUntil(notifyTelegram([
+    source === 'hire' ? 'New Hire Me request' : 'New Contact message',
+    `Name: ${name}`,
+    `Phone: ${phone || 'Not provided'}`,
+    `WhatsApp: ${whatsapp || 'Not provided'}`,
+    `Email: ${email}`,
+    ...(subject ? [`Subject: ${subject}`] : []),
+    ...(projectType ? [`Project type: ${projectType}`] : []),
+    '',
+    'Message:',
+    message,
+    '',
+    `Received: ${new Date().toISOString()}`,
+  ].join('\n'), 'inquiry'))
+  EdgeRuntime.waitUntil(acknowledgeInquiry(name, email, saved.id))
   await notifyWhatsApp({ source, name, email, subject: subject || projectType, message }, saved.id)
   return reply(200, { ok: true }, origin)
 })

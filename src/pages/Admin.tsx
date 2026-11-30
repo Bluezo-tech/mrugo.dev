@@ -8,11 +8,14 @@ import BlocksEditor from './BlocksEditor'
 import ReceiptsPanel from './ReceiptsPanel'
 import DesignEditor from './DesignEditor'
 import ProductsEditor from './ProductsEditor'
+import ChatHistoryPanel from './ChatHistoryPanel'
 import { downloadInquiryPdf } from '../lib/inquiryPdf'
 import { defaultReplyTemplates, formatReply, replyEditKeys, type ReplyTemplates } from '../lib/replyTemplates'
 import './Admin.css'
 
 const adminEmails = new Set(['ugodesktop@gmail.com', 'bluezotech@gmail.com'])
+// Enable only after the Supabase Magic link or OTP email template sends {{ .Token }}.
+const emailCodeEnabled = import.meta.env.VITE_ADMIN_EMAIL_CODE_ENABLED === 'true'
 const whatsappLink = (value: string | null, name: string, template: string) => {
   if (!value || !/^\+?[\d\s()-]+$/.test(value)) return null
   const digits = value.replace(/\D/g, '')
@@ -27,13 +30,15 @@ const callLink = (value: string | null) => {
 
 export default function Admin() {
   const [session, setSession] = useState<Session | null>(null)
-  const [email, setEmail] = useState('')
+  const [email, setEmail] = useState('bluezotech@gmail.com')
+  const [code, setCode] = useState('')
+  const [codeSent, setCodeSent] = useState(false)
   const [notice, setNotice] = useState('')
   const [busy, setBusy] = useState(false)
   const [authorized, setAuthorized] = useState(false)
   const [inquiries, setInquiries] = useState<Inquiry[]>([])
   const [filter, setFilter] = useState<'all' | 'new' | 'read' | 'archived'>('all')
-  const [view, setView] = useState<'messages' | 'receipts' | 'replies' | 'content' | 'visual' | 'blocks' | 'design' | 'products'>(() => window.matchMedia('(min-width: 900px)').matches ? 'visual' : 'messages')
+  const [view, setView] = useState<'messages' | 'chats' | 'receipts' | 'replies' | 'content' | 'visual' | 'blocks' | 'design' | 'products'>(() => window.matchMedia('(min-width: 900px)').matches ? 'visual' : 'messages')
   const [desktop, setDesktop] = useState(() => window.matchMedia('(min-width: 900px)').matches)
   const [heroDraft, setHeroDraft] = useState<HeroContent>(defaultHero)
   const [saving, setSaving] = useState(false)
@@ -118,10 +123,22 @@ export default function Admin() {
     setBusy(true)
     setNotice('')
     const { error } = await supabase.auth.signInWithOtp({
-      email: email.trim(),
-      options: { emailRedirectTo: `${window.location.origin}/admin` },
+      email: email.trim().toLowerCase(),
+      options: { shouldCreateUser: false, emailRedirectTo: `${window.location.origin}/admin` },
     })
-    setNotice(error ? 'Could not send the sign-in link. Please try again.' : 'Check your email for a sign-in link.')
+    if (!error && emailCodeEnabled) { setCodeSent(true); setCode('') }
+    setNotice(error ? error.status === 429 ? 'Too many code requests. Please wait a minute before trying again.' : 'Could not send the sign-in email. Please check the admin account and try again.' : emailCodeEnabled ? 'Check your email for the sign-in code.' : 'Check your email for the sign-in link.')
+    setBusy(false)
+  }
+
+  const verifyCode = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    if (!supabase || !/^\d{8}$/.test(code)) return
+    setBusy(true)
+    setNotice('')
+    const { error } = await supabase.auth.verifyOtp({ email: email.trim().toLowerCase(), token: code, type: 'email' })
+    if (error) setNotice('That code is invalid or expired. Check the email and try again.')
+    else { setCodeSent(false); setCode('') }
     setBusy(false)
   }
 
@@ -171,15 +188,22 @@ export default function Admin() {
   return <main className="admin-page" id="content">
     <div className="admin-shell">
       <div className="admin-topbar"><Link to="/" className="admin-brand"><span>U</span> Mr Ugo <small>CMS</small></Link><Link to="/" className="admin-view-site">View website <span aria-hidden="true">↗</span></Link></div>
-      <header className="admin-heading"><div><p className="admin-eyebrow">MR UGO / CONTENT STUDIO</p><h1>{view === 'messages' ? 'Messages' : view === 'receipts' ? 'Receipts' : view === 'replies' ? 'Reply text' : view === 'content' ? 'Home hero' : view === 'blocks' ? 'Page sections' : view === 'design' ? 'Site design' : view === 'products' ? 'Products' : 'Pages'}</h1><p>{view === 'messages' ? 'Contact and project enquiries in one place.' : view === 'receipts' ? 'Verified payment records, when checkout is connected.' : view === 'visual' ? 'Choose a page, select an element, and see changes before saving.' : 'Edit your website without changing the code.'}</p></div>
+      <header className="admin-heading"><div><p className="admin-eyebrow">MR UGO / CONTENT STUDIO</p><h1>{!session ? 'Welcome back' : view === 'messages' ? 'Messages' : view === 'chats' ? 'Bluezo chats' : view === 'receipts' ? 'Receipts' : view === 'replies' ? 'Reply text' : view === 'content' ? 'Home hero' : view === 'blocks' ? 'Page sections' : view === 'design' ? 'Site design' : view === 'products' ? 'Products' : 'Pages'}</h1><p>{!session ? 'Sign in to manage your portfolio.' : view === 'messages' ? 'Contact and project enquiries in one place.' : view === 'chats' ? 'See what visitors asked and how Bluezo replied.' : view === 'receipts' ? 'Your verified payment records.' : view === 'visual' ? 'Choose a page, select an element, and see changes before saving.' : 'Edit your website without changing the code.'}</p></div>
         {session && <button type="button" onClick={() => { void supabase?.auth.signOut() }}>Sign out</button>}
       </header>
       {!supabase && <div className="admin-panel"><p>CMS connection is not configured on this device.</p></div>}
-      {supabase && !session && <form className="admin-panel admin-login" onSubmit={signIn}>
-        <h2>Sign in</h2><p>Use an approved admin email address. We’ll send a secure sign-in link.</p>
+      {supabase && !session && (!codeSent ? <form className="admin-panel admin-login" onSubmit={signIn}>
+        <div className="admin-login-mark" aria-hidden="true">U</div>
+        <h2>Access your studio</h2><p>Manage messages, content and payment records in one place. We’ll email a {emailCodeEnabled ? 'one-time code' : 'secure sign-in link'} to your admin inbox.</p>
         <label>Email address<input type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} required placeholder="you@example.com" /></label>
-        <button type="submit" disabled={busy}>{busy ? 'Sending link…' : 'Email me a sign-in link'}</button>
-      </form>}
+        <button type="submit" disabled={busy}>{busy ? 'Sending email…' : emailCodeEnabled ? 'Email me a code' : 'Email me a sign-in link'}</button>
+      </form> : <form className="admin-panel admin-login" onSubmit={verifyCode}>
+        <div className="admin-login-mark" aria-hidden="true">U</div>
+        <h2>Enter your code</h2><p>We sent a sign-in code to {email.trim().toLowerCase()}.</p>
+        <label>Sign-in code<input type="text" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{8}" maxLength={8} value={code} onChange={(event) => setCode(event.target.value.replace(/\D/g, '').slice(0, 8))} required placeholder="8-digit code" /></label>
+        <button type="submit" disabled={busy || code.length !== 8}>{busy ? 'Checking code…' : 'Sign in'}</button>
+        <button type="button" className="admin-login-back" onClick={() => { setCodeSent(false); setCode(''); setNotice('') }}>Use another email</button>
+      </form>)}
       {notice && <p className="admin-notice" role="status">{notice}</p>}
       {session && authorized && <>
         <nav className="admin-tabs" aria-label="Dashboard sections">
@@ -188,10 +212,10 @@ export default function Admin() {
           {desktop && <button type="button" className={view === 'design' ? 'is-active' : ''} onClick={() => setView('design')}>Site design</button>}
           {desktop && <button type="button" className={view === 'products' ? 'is-active' : ''} onClick={() => setView('products')}>Products</button>}
           <button type="button" className={view === 'messages' ? 'is-active' : ''} onClick={() => setView('messages')}>Messages{newMessageCount > 0 && <span className="admin-new-count" aria-label={`${newMessageCount} new messages`}>{newMessageCount}</span>}</button>
+          <button type="button" className={view === 'chats' ? 'is-active' : ''} onClick={() => setView('chats')}>Bluezo chats</button>
           <button type="button" className={view === 'replies' ? 'is-active' : ''} onClick={() => setView('replies')}>Reply text</button>
           <button type="button" className={view === 'receipts' ? 'is-active' : ''} onClick={() => setView('receipts')}>Receipts</button>
         </nav>
-        {!desktop && <p className="admin-mobile-note">Page editing is available on desktop. You can manage messages, reply text, and receipts here on your phone.</p>}
         {view === 'replies' && <form className="admin-panel admin-reply-form" onSubmit={saveReplies}><p>These opening messages are prepared when you choose an email or WhatsApp reply. You can change them before sending. Use {'{{name}}'} for the visitor’s name.</p><label>Email reply<textarea maxLength={1000} required value={replyTemplates.email} onChange={(event) => setReplyTemplates((current) => ({ ...current, email: event.target.value }))} /></label><label>WhatsApp reply<textarea maxLength={500} required value={replyTemplates.whatsapp} onChange={(event) => setReplyTemplates((current) => ({ ...current, whatsapp: event.target.value }))} /></label><button type="submit" disabled={savingReplies}>{savingReplies ? 'Saving…' : 'Save reply text'}</button></form>}
         {view === 'messages' && <>
         <div className="admin-filters" role="group" aria-label="Filter messages">
@@ -209,6 +233,7 @@ export default function Admin() {
         </div>
         </>}
         {view === 'receipts' && <ReceiptsPanel />}
+        {view === 'chats' && <ChatHistoryPanel />}
         {desktop && view === 'content' && <form className="admin-panel admin-content-form" onSubmit={saveHero}>
           <div><p className="admin-eyebrow">HOME PAGE</p><h2>Hero section</h2><p>Edit the opening words visitors see. The layout and portrait stay in place.</p></div>
           <div className="admin-hero-preview" aria-label="Unsaved homepage preview"><span>UNSAVED PREVIEW</span><h3 style={{ fontSize: heroDraft.headlineSize === 'large' ? 'clamp(36px,4vw,58px)' : 'clamp(30px,3.3vw,48px)' }}>{heroDraft.headline} <em>{heroDraft.highlight}</em></h3><p>{heroDraft.description}</p><small>{heroDraft.bubble}</small></div>

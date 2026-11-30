@@ -35,6 +35,7 @@ body::before{display:none}
 .site-footer .footer-nav a:hover,.site-footer .footer-nav button:hover{color:#fff}
 .footer-bottom{display:flex;justify-content:space-between;gap:20px;width:min(100%,1180px);margin:44px auto 0;padding-top:20px;border-top:1px solid #3a3b3e;color:#92949a;font-size:.76rem}
 .footer-bottom a{color:inherit;text-decoration-color:currentColor;text-underline-offset:3px}
+.footer-bottom .footer-credit{margin:0;color:inherit}
 .footer-bottom a:hover{color:#fff}
 .support-chip.is-other{background:#fff;border-color:#e3d6d8;color:var(--accent);box-shadow:0 2px 8px rgba(27,20,21,.06);padding-inline:14px;font-weight:650}
 .support-chip.is-other:hover{background:#f8edef;border-color:#d9bfc3;color:var(--accent)}

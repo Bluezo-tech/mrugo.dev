@@ -82,8 +82,8 @@ export default function Hire() {
 
           <label className="hire-field">
             <span className="sr-only">Describe the project</span>
-            <textarea value={description} onChange={(event) => setDescription(event.target.value)} maxLength={2000} required placeholder="Describe the project" />
-            <small className="hire-count">{description.length}/2000</small>
+            <textarea value={description} onChange={(event) => setDescription(event.target.value)} maxLength={5000} required placeholder="Describe the project" />
+            <small className="hire-count">{description.length}/5000</small>
           </label>
           </div>
 

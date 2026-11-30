@@ -16,7 +16,7 @@ export default function About() {
       </div>
       <div className="about-page-copy">
         <p className="section-label">ABOUT ME</p>
-        <h1>Full-stack development <span>for real problems.</span></h1>
+        <h1><span className="about-headline-lead">Full-stack development</span><span>for real problems.</span></h1>
         <p>I’m Chukwuekem Melchizedek, also known as Mr Ugo. I build web applications and digital tools, from interfaces to APIs and databases. I also work with organizations on digital content and social media.</p>
         <div className="hero-actions about-page-actions">
           <Link className="contact-button" to="/experience"><BriefcaseIcon className="button-icon" /><span>Explore My Work</span></Link>

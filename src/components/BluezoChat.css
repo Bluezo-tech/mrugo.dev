@@ -1,0 +1,473 @@
+.bluezo-chat-root { position: fixed; right: 22px; bottom: max(18px, env(safe-area-inset-bottom)); z-index: 90; color: #202024; font-family: inherit; }
+.bluezo-chat-opener { display: flex; flex-direction: column; align-items: center; width: 102px; padding: 0; border: 0; background: none; color: #252327; font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; }
+.bluezo-chat-opener > span:last-child { margin-top: -3px; padding: 4px 10px; border: 1px solid #e5d9dc; border-radius: 99px; background: #fff; box-shadow: 0 5px 18px #17171720; white-space: nowrap; }
+.bz-character-frame { display: grid; flex: none; place-items: center; width: 84px; height: 84px; overflow: visible; border: 2px solid #d8cdd0; border-radius: 50%; background: #fff; box-shadow: 0 8px 22px #1717172b; }
+.bz-character-frame img { display: block; width: 100%; height: 100%; object-fit: contain; animation: bz-bob 3.2s ease-in-out infinite; }
+.bz-thinking img { animation: bz-think 2.4s ease-in-out infinite; }
+.bz-talking img { animation: bz-talk .45s ease-in-out infinite; }
+.bz-wave img { animation: bz-wiggle .6s ease-in-out 4; }
+.bluezo-chat-opener:focus-visible, .bluezo-chat-window button:focus-visible, .bluezo-chat-window input:focus-visible, .bluezo-chat-window textarea:focus-visible, .bluezo-chat-window select:focus-visible { outline: 3px solid #a53145; outline-offset: 2px; }
+.bluezo-chat-window { position: absolute; right: 0; bottom: 112px; display: flex; flex-direction: column; width: min(390px, calc(100vw - 24px)); height: min(620px, calc(100dvh - 135px)); min-height: 350px; overflow: hidden; border: 1px solid #e6dadd; border-radius: 22px; background: #fff; box-shadow: 0 24px 68px #1111143b; }
+.bluezo-chat-header { display: flex; justify-content: space-between; align-items: center; padding: 15px 17px; background: #1c1c1e; color: #fff; }
+.bluezo-chat-header div { display: grid; gap: 2px; }.bluezo-chat-header strong { font-size: 15px; }.bluezo-chat-header small { color: #ded4d6; font-size: 11px; }
+.bluezo-chat-header button { width: 32px; height: 32px; border: 1px solid #ffffff50; border-radius: 50%; background: none; color: #fff; font-size: 24px; line-height: 1; cursor: pointer; }
+.bluezo-chat-content { flex: 1; min-height: 0; overflow-y: auto; padding: 16px; overscroll-behavior: contain; background: #fff; }
+.bluezo-chat-welcome { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+.bluezo-chat-welcome .bz-character-frame { width: 56px; height: 56px; }
+.bluezo-chat-welcome p { margin: 0; padding: 10px 12px; border-radius: 13px; background: #f8f3f4; color: #4b4244; font-size: 12px; line-height: 1.45; }
+.bluezo-chat-bubble { max-width: 86%; width: max-content; margin: 10px 0; padding: 10px 12px; border-radius: 14px; font-size: 13px; line-height: 1.48; overflow-wrap: anywhere; }
+.bluezo-chat-bubble p { margin: 0; }.bluezo-chat-bubble--visitor { margin-left: auto; border-bottom-right-radius: 4px; background: #761a29; color: #fff; }.bluezo-chat-bubble--assistant { border-bottom-left-radius: 4px; background: #f2eeef; color: #292326; }
+.bluezo-chat-card { margin: 10px 0 16px; padding: 13px; border: 1px solid #e8dfe1; border-radius: 14px; background: #fff; box-shadow: 0 3px 12px #1717170c; }
+.bluezo-chat-card .inquiry-success { width: 100%; margin: 0; padding: 20px 12px; border: 0; border-radius: 12px; background: #fff; }
+.bluezo-chat-card .inquiry-success h2 { font-size: 22px; }
+.bluezo-chat-card .inquiry-success p { font-size: 13px; }
+.bluezo-chat-page { display: grid; gap: 5px; margin-top: 10px; padding-top: 8px; border-top: 1px solid #ddd4d6; }.bluezo-chat-page a { color: #751b29; font-weight: 750; text-decoration: none; }
+.bluezo-chat-composer { display: flex; gap: 7px; padding: 10px; border-top: 1px solid #eee6e8; background: #fff; }.bluezo-chat-composer input { flex: 1; min-width: 0; height: 42px; padding: 0 12px; border: 1px solid #ddd4d6; border-radius: 11px; background: #fff; color: #202024; font: inherit; font-size: 13px; }.bluezo-chat-composer button { width: 42px; height: 42px; border: 0; border-radius: 11px; background: #761a29; color: #fff; font-size: 23px; cursor: pointer; }.bluezo-chat-composer button:disabled { opacity: .4; cursor: not-allowed; }
+.bluezo-chat-inquiry { display: grid; gap: 10px; }.bluezo-chat-inquiry p { margin: 0; font-size: 13px; }.bluezo-chat-inquiry label { display: grid; gap: 5px; font-size: 11px; font-weight: 700; }.bluezo-chat-inquiry input, .bluezo-chat-inquiry textarea, .bluezo-chat-inquiry select { width: 100%; min-width: 0; padding: 9px 10px; border: 1px solid #ddd4d6; border-radius: 9px; background: #fff; color: #202024; font: inherit; font-size: 13px; }
+.bluezo-chat-inquiry .bluezo-chat-check, .bluezo-chat-methods label { display: flex; align-items: center; gap: 7px; }.bluezo-chat-inquiry input[type=checkbox] { width: auto; }.bluezo-chat-methods { display: flex; flex-wrap: wrap; gap: 7px; margin: 0; padding: 9px; border: 1px solid #e4dadd; border-radius: 10px; }.bluezo-chat-methods legend { font-size: 11px; font-weight: 700; }
+.bluezo-chat-inquiry button, .bluezo-chat-sent button { padding: 11px 14px; border: 0; border-radius: 10px; background: #761a29; color: #fff; font: inherit; font-size: 13px; font-weight: 750; cursor: pointer; }.bluezo-chat-inquiry button:disabled { opacity: .6; }.bluezo-chat-error { color: #8c1627 !important; }.bluezo-chat-sent { padding: 20px 7px; text-align: center; }.bluezo-chat-sent p { font-size: 13px; }
+.bluezo-chat-content .co-overlay--inline { position: static; inset: auto; z-index: auto; display: block; width: 100%; height: auto; min-height: 0; padding: 0; background: transparent; box-shadow: none; }.bluezo-chat-content .co-overlay--inline .co-fill { display: none; }.bluezo-chat-content .co-overlay--inline .co-modal.sup-sheet { position: static; inset: auto; display: block; width: 100%; max-width: none; max-height: none; margin: 0; padding: 0; transform: none; border: 0; border-radius: 0; box-shadow: none; }.bluezo-chat-content .co-overlay--inline .co-modal.sup-sheet .co-grab { display: none; }.bluezo-chat-content .co-overlay--inline .co-head { padding: 0 0 10px; }.bluezo-chat-content .co-overlay--inline .co-body { max-height: none; overflow: visible; padding: 0; }.bluezo-chat-content .co-overlay--inline .co-foot { position: static; padding: 12px 0 0; }.bluezo-chat-content .co-overlay--inline .co-item h3 { font-size: 18px; }.bluezo-chat-content .co-overlay--inline .field { margin-bottom: 10px; }.bluezo-chat-content .co-overlay--inline .field input { font-size: 13px; }.bluezo-chat-content .co-overlay--inline .sup-quick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+@keyframes bz-bob { 0%,100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-4px) rotate(-1.5deg); } }
+@keyframes bz-think { 0%,100% { transform: rotate(-3deg); } 50% { transform: rotate(2deg); } }
+@keyframes bz-talk { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes bz-wiggle { 0%,100% { transform: rotate(0); } 25% { transform: rotate(4deg); } 75% { transform: rotate(-4deg); } }
+@media (max-width:600px) { .bluezo-chat-root { right: 12px; bottom: max(8px, env(safe-area-inset-bottom)); }.bluezo-chat-opener { width: 78px; }.bluezo-chat-opener .bz-character-frame { width: 64px; height: 64px; }.bluezo-chat-window { position: fixed; left: 10px; right: 10px; bottom: max(90px, calc(80px + env(safe-area-inset-bottom))); width: auto; height: min(620px, calc(100dvh - 102px)); min-height: 300px; border-radius: 17px; } }
+@media (prefers-reduced-motion:reduce) { .bz-character-frame img { animation: none !important; } }
+
+/* Centred support panel. */
+.bluezo-chat-root { position: fixed; inset: auto 0 0 auto; z-index: 120; }
+.bluezo-chat-root.is-open::before { content: ''; position: fixed; inset: 0; background: #17121770; }
+.bluezo-chat-opener { position: fixed; right: max(15px, env(safe-area-inset-right)); bottom: max(20px, env(safe-area-inset-bottom)); width: 110px; z-index: 122; touch-action: none; user-select: none; }
+.bluezo-chat-opener > span:last-child { margin-top: -6px; padding: 6px 10px; min-width: 105px; text-align: center; font-size: 11px; }
+.bz-character-frame { width: 94px; height: 94px; border: 1px solid #e8e0dc; border-radius: 22px; background: #fff; overflow: hidden; }
+.bz-character-frame img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; animation: none; }
+.bz-character-frame.bz-idle { animation: bz-bob 3.2s ease-in-out infinite; }
+.bz-character-frame.bz-thinking { animation: bz-think 0.5s ease-in-out infinite; }
+.bz-character-frame.bz-listening { animation: bz-think 2s ease-in-out infinite; }
+.bz-character-frame.bz-talking { animation: bz-talk 0.3s ease-in-out infinite; }
+.bz-character-frame.bz-wave { animation: bz-wiggle 0.5s ease-in-out 4; }
+.bluezo-chat-hint { position: fixed; right: 126px; bottom: 104px; padding: 7px 10px; border-radius: 13px; background: #fff; box-shadow: 0 7px 25px #1511162e; color: #761a29; font-size: 12px; font-weight: 750; }
+.bluezo-chat-window { position: fixed; top: 50%; left: 50%; right: auto; bottom: auto; z-index: 121; width: min(660px, calc(100vw - 24px)); height: min(740px, calc(100dvh - 24px)); min-height: 0; transform: translate(-50%, -50%); border-radius: 20px; }
+.bluezo-chat-root.is-open .bluezo-chat-opener { top: max(64px, calc((100dvh - min(740px, 100dvh - 24px)) / 2 + 44px)); left: 50%; right: auto; bottom: auto; transform: translateX(-50%); }
+.bluezo-chat-root.is-open .bz-character-frame { width: 80px; height: 80px; border-radius: 18px; }
+.bluezo-chat-root.is-open .bluezo-chat-opener > span:last-child { min-width: 106px; }
+.bluezo-chat-header { min-height: 56px; }
+.bluezo-chat-content { padding: 145px 18px 18px; }
+.bluezo-chat-welcome { margin-bottom: 15px; }
+.bluezo-chat-welcome p { max-width: 480px; }
+@media (max-width: 600px) {
+  .bluezo-chat-opener { right: max(10px, env(safe-area-inset-right)); bottom: max(18px, env(safe-area-inset-bottom)); width: 104px; }
+  .bz-character-frame { width: 80px; height: 80px; border-radius: 18px; }
+  .bluezo-chat-hint { right: 110px; bottom: 84px; }
+  .bluezo-chat-window { top: 50%; left: 50%; right: auto; bottom: auto; width: calc(100vw - 20px); height: calc(100dvh - 20px); border-radius: 16px; transform: translate(-50%, -50%); }
+  .bluezo-chat-root.is-open .bluezo-chat-opener { top: 64px; }
+  .bluezo-chat-content { padding: 145px 14px 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) { .bz-character-frame { animation: none !important; } }
+
+/* Keep the avatar image animated while its frame and name remain still. */
+.bz-character-frame.bz-idle, .bz-character-frame.bz-thinking, .bz-character-frame.bz-listening, .bz-character-frame.bz-talking, .bz-character-frame.bz-wave { animation: none; }
+.bz-character-frame.bz-idle img { animation: bz-bob 3.2s ease-in-out infinite; }
+.bz-character-frame.bz-thinking img { animation: bz-think .5s ease-in-out infinite; }
+.bz-character-frame.bz-listening img { animation: bz-think 2s ease-in-out infinite; }
+.bz-character-frame.bz-talking img { animation: bz-talk .3s ease-in-out infinite; }
+.bz-character-frame.bz-wave img { animation: bz-wiggle .5s ease-in-out 4; }
+.bluezo-chat-header { gap: 8px; }
+.bluezo-chat-header .bluezo-chat-header-actions { display: flex; align-items: center; gap: 6px; }
+.bluezo-chat-header .bluezo-chat-header-title { flex: 1; min-width: 0; text-align: center; visibility: hidden; }
+.bluezo-chat-header button { flex: none; font-size: 18px; }
+.bluezo-chat-header button[disabled] { width: auto; padding: 0 9px; border-radius: 14px; font-size: 12px; opacity: .6; cursor: not-allowed; }
+.bluezo-chat-header .bluezo-chat-header-actions:first-child button:first-child { width: auto; min-width: 36px; padding: 0 10px; border-radius: 18px; background: #3b393a; }
+.bluezo-chat-history { position: absolute; z-index: 3; top: 56px; bottom: 62px; left: 0; width: min(300px, 85%); overflow-y: auto; padding: 16px; border-right: 1px solid #e9e0e2; background: #fff; box-shadow: 10px 0 25px #17171720; }
+.bluezo-chat-history-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
+.bluezo-chat-history button { display: block; width: 100%; margin: 5px 0; padding: 10px; border: 1px solid #e9e0e2; border-radius: 10px; background: #fff; color: #272124; text-align: left; cursor: pointer; }
+.bluezo-chat-history-top button { width: auto; color: #761a29; white-space: nowrap; }
+.bluezo-chat-history p { font-size: 13px; }
+.bluezo-chat-composer .bluezo-chat-add, .bluezo-chat-composer .bluezo-chat-mic { flex: none; width: 38px; background: #f4f0f1; color: #302c2d; font-size: 21px; }
+.bluezo-chat-composer .bluezo-chat-mic { font-size: 18px; }
+.bluezo-chat-composer button[type=submit] { flex: none; background: #2367bb; }
+.bluezo-chat-opener > span:last-child { align-self: center; }
+.bluezo-chat-root.is-open .bluezo-chat-opener { top: max(82px, calc((100dvh - min(740px, 100dvh - 24px)) / 2 + 78px)); }
+.bluezo-chat-root.is-open .bz-character-frame { width: 94px; height: 94px; border-radius: 50%; }
+.bluezo-chat-root.is-open .bluezo-chat-opener > span:last-child { margin-top: -2px; }
+@media (max-width: 600px) { .bluezo-chat-header { padding: 10px; }.bluezo-chat-header button { width: 29px; height: 29px; }.bluezo-chat-header .bluezo-chat-header-actions { gap: 3px; }.bluezo-chat-composer { gap: 4px; padding: 7px; }.bluezo-chat-composer .bluezo-chat-add, .bluezo-chat-composer .bluezo-chat-mic { width: 34px; }.bluezo-chat-composer button[type=submit] { width: 36px; }.bluezo-chat-root.is-open .bluezo-chat-opener { top: 84px; } }
+
+/* Reference layout: a quiet white top area with the character in it. */
+.bluezo-chat-root.is-open::before { background: transparent; }
+.bluezo-chat-window { border: 1px solid #e7e2e2; box-shadow: 0 20px 65px #16131638; }
+.bluezo-chat-header { position: relative; flex: none; align-items: flex-start; min-height: 172px; padding: 18px; background: #fff; color: #202024; }
+.bluezo-chat-header .bluezo-chat-header-actions { position: relative; z-index: 2; gap: 8px; }
+.bluezo-chat-header .bluezo-chat-header-actions:last-child { margin-left: auto; }
+.bluezo-chat-header button, .bluezo-chat-header .bluezo-chat-header-actions:first-child button:first-child, .bluezo-chat-header button[disabled] { display: grid; place-items: center; width: 42px; height: 42px; min-width: 42px; padding: 0; border: 1px solid #dedadd; border-radius: 50%; background: #fff; color: #252428; opacity: 1; cursor: pointer; }
+.bluezo-chat-header button:hover { background: #f5f1f2; }
+.bluezo-chat-header button svg { width: 21px; height: 21px; }
+.bluezo-chat-root.is-open .bluezo-chat-opener { top: max(28px, calc((100dvh - min(740px, 100dvh - 24px)) / 2 + 16px)); }
+.bluezo-chat-root.is-open .bz-character-frame { width: 108px; height: 108px; border: 0; background: #fff; box-shadow: 0 8px 25px #16131622; }
+.bluezo-chat-root.is-open .bluezo-chat-opener > span:last-child { margin-top: -3px; min-width: 112px; padding: 5px 10px; }
+.bluezo-chat-content { padding: 15px 18px 18px; }
+.bluezo-chat-welcome { margin-top: 4px; }
+.bluezo-chat-composer { align-items: center; gap: 8px; padding: 10px 14px; }
+.bluezo-chat-composer input { border: 0; background: transparent; font-size: 15px; }
+.bluezo-chat-composer .bluezo-chat-add, .bluezo-chat-composer .bluezo-chat-mic { display: grid; place-items: center; width: 34px; height: 38px; padding: 0; border: 0; background: transparent; color: #29282b; opacity: 1; }
+.bluezo-chat-composer button[type=submit] { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: #0879ed; }
+.bluezo-chat-composer button[type=submit]:disabled { opacity: .55; }
+.bluezo-chat-history { top: 60px; }
+@keyframes bz-working { 0%,100% { transform: translateY(0) scale(1); } 25% { transform: translateY(-2px) scale(1.025); } 50% { transform: translateY(1px) scale(1); } 75% { transform: translateY(-1px) scale(1.02); } }
+.bz-character-frame.bz-thinking img { animation: bz-working .45s ease-in-out infinite; }
+.bluezo-chat-root.is-open:has(.bz-thinking) .bluezo-chat-header { min-height: 212px; }
+.bluezo-chat-root.is-open .bz-character-frame.bz-thinking { width: 148px; height: 148px; }
+.bluezo-chat-root.is-open .bz-character-frame.bz-thinking img { object-fit: contain; object-position: center; }
+.bz-character-frame { position: relative; }
+.bz-character-frame img { position: absolute; inset: 0; min-width: 0; min-height: 0; width: 100%; height: 100%; }
+.bluezo-chat-opener > span:last-of-type { position: relative; margin-top: 8px; padding: 10px 16px; min-width: 132px; border: 0; font-size: 13px; font-weight: 700; box-shadow: 0 8px 28px #17171714; }
+.bluezo-chat-opener > span:last-of-type::before { content: ''; position: absolute; left: calc(50% - 8px); top: -7px; width: 16px; height: 16px; background: #fff; transform: rotate(45deg); border-radius: 2px; }
+.bluezo-chat-opener > span:last-of-type { isolation: isolate; }
+.bluezo-chat-opener > span:last-of-type::before { z-index: -1; }
+.bluezo-chat-status { display: block; margin-top: 5px; padding: 3px 10px; color: #767278; font-size: 11px; font-weight: 600; line-height: 1.2; }
+.bluezo-chat-content { scrollbar-width: none; -ms-overflow-style: none; }
+.bluezo-chat-content::-webkit-scrollbar { display: none; }
+.bluezo-chat-root.is-open .bluezo-chat-header { min-height: 205px; }
+.bluezo-chat-root.is-open .bz-character-frame,
+.bluezo-chat-root.is-open .bz-character-frame.bz-thinking { width: 148px; height: 148px; }
+.bluezo-chat-root.is-open:has(.bz-thinking) .bluezo-chat-header { min-height: 205px; }
+.bluezo-chat-root.is-open .bluezo-chat-opener { top: max(25px, calc((100dvh - min(740px, 100dvh - 24px)) / 2 + 12px)); }
+.bluezo-chat-root.is-open .bluezo-chat-opener > span:last-of-type { margin-top: 8px; }
+@keyframes bz-working { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+@media (max-width: 600px) {
+  .bluezo-chat-root.is-open .bluezo-chat-header { min-height: 190px; }
+  .bluezo-chat-root.is-open:has(.bz-thinking) .bluezo-chat-header { min-height: 190px; }
+  .bluezo-chat-root.is-open .bz-character-frame,
+  .bluezo-chat-root.is-open .bz-character-frame.bz-thinking { width: 124px; height: 124px; }
+  .bluezo-chat-root.is-open .bluezo-chat-opener { top: 20px; }
+}
+@media (max-width: 600px) {
+  .bluezo-chat-header { min-height: 166px; padding: 12px; }
+  .bluezo-chat-header button, .bluezo-chat-header .bluezo-chat-header-actions:first-child button:first-child { width: 37px; height: 37px; min-width: 37px; }
+  .bluezo-chat-root.is-open .bluezo-chat-opener { top: 26px; }
+  .bluezo-chat-root.is-open .bz-character-frame { width: 104px; height: 104px; }
+  .bluezo-chat-content { padding: 10px 14px 14px; }
+  .bluezo-chat-composer { gap: 3px; padding: 8px 10px; }
+  .bluezo-chat-composer .bluezo-chat-add, .bluezo-chat-composer .bluezo-chat-mic { width: 32px; }
+  .bluezo-chat-composer button[type=submit] { width: 38px; height: 38px; }
+}
+
+/* The frame, name, and status stay fixed while the supplied poses change. */
+.bz-character-frame,
+.bz-character-frame.bz-idle,
+.bz-character-frame.bz-thinking,
+.bz-character-frame.bz-listening,
+.bz-character-frame.bz-talking,
+.bz-character-frame.bz-wave { animation: none !important; }
+.bz-character-frame img,
+.bz-character-frame.bz-idle img,
+.bz-character-frame.bz-thinking img,
+.bz-character-frame.bz-listening img,
+.bz-character-frame.bz-talking img,
+.bz-character-frame.bz-wave img { transform: none; }
+.bz-character-frame.bz-idle img { animation: none; }
+.bz-character-frame.bz-talking img { animation-duration: 80ms; }
+@keyframes bz-idle-breathe { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+@media (prefers-reduced-motion: reduce) {
+  .bz-character-frame img,
+  .bz-character-frame.bz-idle img { animation: none !important; }
+}
+
+/* The supplied image has its own white background; keep the avatar flat. */
+.bluezo-chat-opener .bz-character-frame,
+.bluezo-chat-root.is-open .bluezo-chat-opener .bz-character-frame { box-shadow: none; }
+.bluezo-chat-opener .bz-character-frame img { box-shadow: none; mix-blend-mode: normal; }
+.bluezo-chat-opener > .bluezo-chat-name,
+.bluezo-chat-root.is-open .bluezo-chat-opener > .bluezo-chat-name {
+  display: block;
+  flex: none;
+  width: max-content;
+  max-width: none;
+  min-width: 132px;
+  margin-top: 8px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  color: #252327;
+  box-shadow: 0 8px 28px #17171714;
+  white-space: nowrap;
+  text-align: center;
+}
+.bluezo-chat-opener > .bluezo-chat-status { border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.bz-character-frame video {
+  position: absolute;
+  inset: 5%;
+  display: block;
+  width: 90%;
+  height: 90%;
+  object-fit: contain;
+  background: #fff;
+  box-shadow: none;
+  pointer-events: none;
+  border-radius: 50%;
+  clip-path: circle(49.5% at 50% 50%);
+  animation: none;
+}
+.bz-character-frame .bz-pose-poster {
+  position: absolute;
+  inset: 5%;
+  display: block;
+  width: 90%;
+  height: 90%;
+  object-fit: contain;
+  background: #fff;
+  border-radius: 50%;
+  clip-path: circle(49.5% at 50% 50%);
+  opacity: 1;
+  animation: none !important;
+  transform: none !important;
+}
+.bluezo-chat-opener .bz-character-frame,
+.bluezo-chat-root.is-open .bluezo-chat-opener .bz-character-frame {
+  overflow: hidden;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: none;
+  filter: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bz-character-frame video { animation: none; }
+}
+
+/* Keep the supplied avatar colours fully visible between clips. */
+.bluezo-chat-opener .bz-character-frame { background: #fff; }
+.bz-character-frame video { animation: none !important; filter: none; }
+.bz-character-frame .bz-pose-clip { z-index: 0; opacity: 0; transition: none; }
+.bz-character-frame .bz-pose-clip.is-active { z-index: 1; opacity: 1; }
+.bluezo-chat-opener > .bluezo-chat-name:last-of-type,
+.bluezo-chat-root.is-open .bluezo-chat-opener > .bluezo-chat-name:last-of-type {
+  min-width: 0;
+  width: max-content;
+  margin-top: 4px;
+  padding: 6px 12px;
+  font-size: 12px;
+  box-shadow: 0 3px 12px #17171712;
+}
+.bluezo-chat-welcome p, .bluezo-chat-bubble--assistant, .bluezo-chat-composer .bluezo-chat-add, .bluezo-chat-composer .bluezo-chat-mic { background: #f3f3f3; }
+.bluezo-chat-composer button[type=submit] { background: #761a29; }
+.bluezo-chat-header button:hover { background: #f2f2f2; }
+@media (max-width: 600px) {
+  .bluezo-chat-root:not(.is-open) .bluezo-chat-opener { width: 96px; }
+  .bluezo-chat-opener > .bluezo-chat-name:last-of-type,
+  .bluezo-chat-root.is-open .bluezo-chat-opener > .bluezo-chat-name:last-of-type { min-width: 0; max-width: calc(100vw - 24px); margin-top: 2px; padding: 5px 9px; font-size: 11px; }
+  .bluezo-chat-root.is-open .bluezo-chat-opener { top: max(18px, env(safe-area-inset-top)); }
+  .bluezo-chat-root.is-open .bluezo-chat-header { min-height: 170px; }
+  .bluezo-chat-root.is-open .bluezo-chat-window { top: 50%; bottom: auto; height: calc(100dvh - 16px); min-height: 0; transform: translate(-50%, -50%); }
+}
+
+.bluezo-chat-bubble--visitor, .bluezo-chat-bubble--visitor p { color: #fff !important; }
+.bluezo-chat-composer button[type=submit] { background: #0879ed; }
+
+/* The avatar belongs to the conversation, so scrolling up reveals it and the first message. */
+.bluezo-chat-root.is-open .bluezo-chat-header,
+.bluezo-chat-root.is-open:has(.bz-thinking) .bluezo-chat-header { min-height: 62px; }
+.bluezo-chat-root.is-open .bluezo-chat-content { padding-top: 10px; }
+.bluezo-chat-root.is-open .bluezo-chat-opener--inside {
+  position: relative;
+  top: auto;
+  left: auto;
+  right: auto;
+  bottom: auto;
+  z-index: auto;
+  width: 148px;
+  margin: 0 auto 20px;
+  transform: none;
+  touch-action: auto;
+}
+.bluezo-chat-root.is-open .bluezo-chat-opener--inside .bz-character-frame,
+.bluezo-chat-root.is-open .bluezo-chat-opener--inside .bz-character-frame.bz-thinking { width: 148px; height: 148px; }
+@media (max-width: 600px) {
+  .bluezo-chat-root.is-open .bluezo-chat-header,
+  .bluezo-chat-root.is-open:has(.bz-thinking) .bluezo-chat-header { min-height: 54px; }
+  .bluezo-chat-root.is-open .bluezo-chat-opener--inside { width: 124px; }
+  .bluezo-chat-root.is-open .bluezo-chat-opener--inside .bz-character-frame,
+  .bluezo-chat-root.is-open .bluezo-chat-opener--inside .bz-character-frame.bz-thinking { width: 124px; height: 124px; }
+}
+
+/* Keep identity and greeting above the independently scrolling conversation. */
+.bluezo-chat-root.is-open .bluezo-chat-header,
+.bluezo-chat-root.is-open:has(.bz-thinking) .bluezo-chat-header {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  align-items: stretch;
+  justify-content: flex-start;
+  min-height: 0;
+  padding: 0 18px 12px;
+  background: #fff;
+}
+.bluezo-chat-header .bluezo-chat-header-row {
+  position: absolute;
+  top: 16px;
+  right: 18px;
+  left: 18px;
+  display: flex;
+  justify-content: space-between;
+  z-index: 2;
+}
+.bluezo-chat-header .bluezo-chat-header-identity {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  align-self: center;
+  margin: 28px 0 0;
+  color: #252327;
+}
+.bluezo-chat-header-identity .bz-character-frame,
+.bluezo-chat-root.is-open .bluezo-chat-header-identity .bz-character-frame.bz-thinking {
+  width: 148px;
+  height: 148px;
+  border: 0;
+  border-radius: 50%;
+  box-shadow: none;
+}
+.bluezo-chat-header-identity .bluezo-chat-name {
+  display: block;
+  margin-top: 8px;
+  padding: 7px 17px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 3px 12px #17171712;
+  font-size: 14px;
+  font-weight: 700;
+}
+.bluezo-chat-header .bluezo-chat-welcome { align-self: stretch; margin: 66px 0 0; }
+.bluezo-chat-header .bluezo-chat-welcome p { max-width: 100%; }
+.bluezo-chat-window.has-messages .bluezo-chat-header { padding-bottom: 10px; border-bottom: 1px solid #f0eded; }
+.bluezo-chat-window.has-messages .bluezo-chat-header .bluezo-chat-header-identity {
+  display: grid;
+  grid-template-columns: 60px max-content;
+  grid-template-rows: auto auto;
+  align-self: flex-start;
+  column-gap: 8px;
+  margin: 9px 56px 0;
+  min-height: 64px;
+}
+.bluezo-chat-window.has-messages .bluezo-chat-header-identity .bz-character-frame,
+.bluezo-chat-window.has-messages .bluezo-chat-header-identity .bz-character-frame.bz-thinking { grid-column: 1; grid-row: 1 / 3; width: 60px; height: 60px; }
+.bluezo-chat-window.has-messages .bluezo-chat-header-identity .bluezo-chat-name { grid-column: 2; grid-row: 1; align-self: end; margin: 0; padding: 0; box-shadow: none; white-space: nowrap; }
+.bluezo-chat-window.has-messages .bluezo-chat-header .bluezo-chat-welcome { margin-top: 10px; }
+.bluezo-chat-root.is-open .bluezo-chat-content { flex: 1; min-height: 0; overflow-y: auto; padding: 10px 18px 18px; }
+.bluezo-chat-status { display: flex; align-items: center; gap: 5px; }
+.bluezo-chat-window.has-messages .bluezo-chat-status { position: static; grid-column: 2; grid-row: 2; align-self: start; margin: 0; padding: 0; font-size: 10px; white-space: nowrap; }
+.bluezo-chat-window.is-recording .bluezo-chat-header-identity,
+.bluezo-chat-window.has-messages.is-recording .bluezo-chat-header-identity { display: flex; flex-direction: column; align-items: center; align-self: center; margin: 12px 0 0; min-height: 0; }
+.bluezo-chat-window.is-recording .bluezo-chat-header-identity .bz-character-frame,
+.bluezo-chat-window.has-messages.is-recording .bluezo-chat-header-identity .bz-character-frame { width: 112px !important; height: 112px !important; }
+.bluezo-chat-window.is-recording .bluezo-chat-header-identity .bluezo-chat-name { margin-top: 5px; padding: 5px 12px; }
+.bluezo-chat-window.is-recording .bluezo-chat-status { margin-top: 4px; font-size: 15px; font-weight: 600; color: #761a29; }
+.bluezo-chat-window.is-recording .bluezo-status-listening svg { width: 17px; height: 17px; }
+.bluezo-status-pulse { display: inline-block; flex: none; width: 7px; height: 7px; border-radius: 50%; background: #761a29; animation: bluezo-status-pulse 1s ease-in-out infinite; }
+.bluezo-status-listening { display: inline-flex; color: #761a29; animation: bluezo-status-pulse 1s ease-in-out infinite; }
+.bluezo-status-listening svg { width: 13px; height: 13px; }
+.bluezo-status-spinner { display: inline-block; flex: none; width: 11px; height: 11px; border: 2px solid #e7cfd4; border-top-color: #761a29; border-radius: 50%; animation: bluezo-spin .8s linear infinite; }
+.bluezo-status-sound { color: #761a29; font-size: 12px; letter-spacing: 1px; animation: bluezo-status-pulse .55s ease-in-out infinite; }
+.bluezo-chat-working { display: flex; align-items: center; gap: 7px; }
+.bluezo-chat-dots { display: inline-flex; align-items: center; gap: 3px; }
+.bluezo-chat-dots i { display: block; width: 4px; height: 4px; border-radius: 50%; background: currentColor; animation: bluezo-dot 1s ease-in-out infinite; }
+.bluezo-chat-dots i:nth-child(2) { animation-delay: .18s; }
+.bluezo-chat-dots i:nth-child(3) { animation-delay: .36s; }
+@keyframes bluezo-status-pulse { 50% { opacity: .3; transform: scale(.7); } }
+@keyframes bluezo-dot { 50% { opacity: .3; transform: translateY(-3px); } }
+@keyframes bluezo-spin { to { transform: rotate(360deg); } }
+.bz-character-frame.bz-idle video { animation: bz-idle-breathe 4.8s ease-in-out infinite !important; }
+.bz-character-frame.bz-thinking video { animation: none !important; }
+.bz-character-frame.bz-talking video { animation: bz-visible-talking .9s ease-in-out infinite !important; }
+.bz-character-frame.bz-listening video { animation: bz-idle-breathe 3s ease-in-out infinite !important; }
+@keyframes bz-visible-working { 50% { transform: translateY(-5px); } }
+@keyframes bz-visible-talking { 50% { transform: translateY(-4px); } }
+.bluezo-chat-bubble--visitor, .bluezo-chat-bubble--visitor p { color: #fff !important; }
+.bluezo-chat-composer button[type=submit] { background: #0879ed; }
+@media (max-width: 600px) {
+  .bluezo-chat-root.is-open .bluezo-chat-header,
+  .bluezo-chat-root.is-open:has(.bz-thinking) .bluezo-chat-header { padding: 0 14px 10px; }
+  .bluezo-chat-header-row { top: 12px; right: 14px; left: 14px; }
+  .bluezo-chat-header-identity { margin-top: 24px; }
+  .bluezo-chat-header-identity .bz-character-frame,
+  .bluezo-chat-root.is-open .bluezo-chat-header-identity .bz-character-frame.bz-thinking { width: 124px; height: 124px; }
+  .bluezo-chat-header .bluezo-chat-welcome { margin-top: 38px; }
+  .bluezo-chat-window.has-messages .bluezo-chat-header-identity { margin: 8px 46px 0; }
+  .bluezo-chat-window.has-messages .bluezo-chat-header-identity .bz-character-frame,
+  .bluezo-chat-window.has-messages .bluezo-chat-header-identity .bz-character-frame.bz-thinking { width: 58px; height: 58px; }
+  .bluezo-chat-window.has-messages .bluezo-chat-header .bluezo-chat-header-identity { grid-template-columns: 58px max-content; }
+  .bluezo-chat-window.has-messages .bluezo-chat-header .bluezo-chat-welcome { margin-top: 8px; }
+  .bluezo-chat-root.is-open .bluezo-chat-content { padding: 10px 14px 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bz-character-frame video, .bluezo-status-pulse, .bluezo-status-listening, .bluezo-status-spinner, .bluezo-status-sound, .bluezo-chat-dots i { animation: none !important; }
+}
+@media (max-width: 360px) {
+  .bluezo-chat-window.has-messages .bluezo-chat-header .bluezo-chat-header-identity {
+    width: calc(100% - 94px);
+    min-width: 0;
+    margin: 8px 52px 0 42px;
+    grid-template-columns: 48px minmax(0, 1fr);
+    column-gap: 5px;
+  }
+  .bluezo-chat-window.has-messages .bluezo-chat-header-identity .bz-character-frame { width: 48px !important; height: 48px !important; }
+  .bluezo-chat-window.has-messages .bluezo-chat-header-identity .bluezo-chat-name { font-size: 12px; line-height: 1.1; white-space: normal; }
+}
+
+/* The clips provide the character motion; never move or resize the header avatar. */
+.bluezo-chat-header-identity .bz-character-frame,
+.bluezo-chat-header-identity .bz-character-frame img,
+.bluezo-chat-header-identity .bz-character-frame video { animation: none !important; transform: none !important; }
+
+/* Keep the compact identity at the left and the close control at the right. */
+.bluezo-chat-header .bluezo-chat-header-row { justify-content: flex-end; }
+.bluezo-chat-header-identity .bluezo-chat-powered {
+  display: block;
+  margin-top: 3px;
+  color: #8d8d92;
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.3;
+}
+.bluezo-chat-window.has-messages .bluezo-chat-header .bluezo-chat-header-identity {
+  width: calc(100% - 60px);
+  grid-template-columns: 60px minmax(0, 1fr);
+  grid-template-rows: repeat(3, auto);
+  margin: 9px 52px 0 4px;
+}
+.bluezo-chat-window.has-messages .bluezo-chat-header-identity .bz-character-frame { grid-row: 1 / 4; }
+.bluezo-chat-window.has-messages .bluezo-chat-header-identity .bluezo-chat-powered { grid-column: 2; grid-row: 2; margin: 0; align-self: start; }
+.bluezo-chat-window.has-messages .bluezo-chat-status { grid-column: 2; grid-row: 3; white-space: normal; }
+.bluezo-chat-window .bluezo-chat-composer:not(.bluezo-chat-recording) { gap: 8px; padding: 9px 12px; }
+.bluezo-chat-window .bluezo-chat-composer:not(.bluezo-chat-recording) input { flex: 1; min-width: 0; }
+.bluezo-chat-window .bluezo-chat-composer:not(.bluezo-chat-recording) .bluezo-chat-mic { flex: none; width: 36px; }
+@media (max-width: 360px) {
+  .bluezo-chat-window.has-messages .bluezo-chat-header .bluezo-chat-header-identity {
+    width: calc(100% - 56px);
+    grid-template-columns: 48px minmax(0, 1fr);
+    margin: 8px 52px 0 4px;
+  }
+}
+.bluezo-chat-window.has-messages .bluezo-chat-header-identity .bz-character-frame { width: 60px !important; height: 60px !important; }
+.bluezo-chat-window:not(.has-messages) .bluezo-chat-header-identity .bz-character-frame { width: 148px !important; height: 148px !important; }
+.bluezo-status-listening { font-size: 14px; }
+.bluezo-chat-bubble audio { display: block; width: min(240px, 100%); margin-top: 6px; }
+.bluezo-chat-recording { display: flex; align-items: center; gap: 12px; min-height: 62px; }
+.bluezo-chat-recording button { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border: 0; border-radius: 50%; background: #f3f3f3; color: #29282b; cursor: pointer; }
+.bluezo-chat-recording button:last-child { margin-left: auto; background: #0879ed; color: #fff; }
+.bluezo-recording-time { display: inline-flex; align-items: center; gap: 5px; min-width: 58px; font-variant-numeric: tabular-nums; font-size: 13px; }
+.bluezo-recording-time svg { width: 16px; height: 16px; color: #761a29; animation: bluezo-status-pulse 1s ease-in-out infinite; }
+@media (max-width:600px) {
+  .bluezo-chat-window.has-messages .bluezo-chat-header-identity .bz-character-frame { width: 58px !important; height: 58px !important; }
+  .bluezo-chat-window:not(.has-messages) .bluezo-chat-header-identity .bz-character-frame { width: 124px !important; height: 124px !important; }
+}
+
+.bluezo-recording-waveform { flex: 1; min-width: 20px; height: 32px; }
+.bluezo-chat-socials { display: grid; gap: 0.3rem; margin: 0.45rem 0; }
+.bluezo-chat-socials a { color: #81172a; overflow-wrap: anywhere; text-decoration: underline; }
+.bluezo-chat-recording .bluezo-recording-stop { background: #f3f3f3; }
+.bluezo-recording-stop span { width: 17px; height: 17px; border-radius: 4px; background: #29282b; }
+@media (max-width:600px) { .bluezo-chat-recording { gap: 6px; padding: 7px; }.bluezo-chat-recording button { width: 34px; height: 34px; }.bluezo-recording-time { min-width: 32px; font-size: 12px; } }
+@media (max-width:360px) { .bluezo-chat-window.has-messages .bluezo-chat-header-identity .bz-character-frame { width: 48px !important; height: 48px !important; } }

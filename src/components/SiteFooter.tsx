@@ -21,7 +21,7 @@ function SiteFooter() {
   useEffect(() => { void loadManagedPages().then(setManagedPages).catch(() => {}); void loadHiddenPages().then(setHiddenPages).catch(() => {}) }, [])
   return (
     <>
-    <footer className="site-footer">
+    <footer id="footer" className="site-footer">
       <div className="footer-bar">
         <div className="footer-identity">
           <Link className="footer-brand" to="/" aria-label="Mr Ugo — home">
@@ -43,7 +43,7 @@ function SiteFooter() {
           <button type="button" onClick={() => setSupportOpen(true)}>Support</button>
         </nav>
       </div>
-      <div className="footer-bottom"><span>© {CURRENT_YEAR} Chukwuekem Melchizedek.</span><span>mrugo.dev</span><a href="https://www.exchangerate-api.com" target="_blank" rel="noreferrer">Rates By Exchange Rate API</a></div>
+      <div className="footer-bottom"><span>© {CURRENT_YEAR} Chukwuekem Ugochukwu.</span><span>mrugo.dev</span><Link to="/privacy">Privacy policy</Link><p className="footer-credit">Designed and developed by <Link to="/bluezo-tech">Bluezo Tech</Link>.</p><a href="https://www.exchangerate-api.com" target="_blank" rel="noreferrer">Rates By Exchange Rate API</a></div>
     </footer>
     {supportOpen && <SupportModal onClose={() => setSupportOpen(false)} />}
     </>
