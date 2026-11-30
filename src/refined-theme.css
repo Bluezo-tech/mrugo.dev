@@ -57,8 +57,8 @@ body::before {
 }
 
 .section-label {
-  background: #f7eaeb;
-  border: 1px solid #e5c9cc;
+  background: #f4f4f6;
+  border: 1px solid #e3e4e7;
   box-shadow: none;
   color: #6e1119;
   letter-spacing: .085em;
@@ -88,7 +88,7 @@ body::before {
 }
 
 .avatar-disc,
-.xp-intro-disc { background: #f3e9ea; }
+.xp-intro-disc { background: #fff; }
 .avatar-ring,
 .xp-intro-ring,
 .xp-portrait > span {
@@ -154,7 +154,7 @@ body::before {
 }
 .organization-item:hover,
 .organization-item:focus-visible { border-color: #ca9296; box-shadow: 0 8px 24px rgba(16, 36, 58, .1); }
-.organization-logo { display: grid; place-items: center; flex: 0 0 110px; height: 70px; border-radius: 10px; background: #f0f4ef; overflow: hidden; }
+.organization-logo { display: grid; place-items: center; flex: 0 0 110px; height: 70px; border-radius: 10px; background: #f4f4f6; overflow: hidden; }
 .organization-logo--bluezo { background: #081a31; }
 .organization-logo img { width: 100%; height: 100%; object-fit: contain; }
 .organization-logo--stem-lantern { flex-basis: 78px; height: 78px; background: #fff; }
@@ -166,7 +166,7 @@ body::before {
 @keyframes organizations-scroll { to { transform: translateX(-50%); } }
 
 .project-preview-card .project-media {
-  background: #f7eaeb;
+  background: #f4f4f6;
   border-color: #e5e5e8;
 }
 .project-preview-art { border-color: #c4dacb; background: #fff; box-shadow: 0 12px 30px rgba(16, 36, 58, .07); }
@@ -183,7 +183,7 @@ body::before {
 .xp-page--listing .xp-card h2 { margin-top: 7px; }
 .xp-page--listing .xp-intro { border-bottom-color: #e5e5e8; }
 .xp-page--listing .xp-card-art { background: #f6f6f8; border-bottom-color: #e5e5e8; }
-.xp-mark:not(.xp-mark--fashion):not(.xp-mark--stem):not(.xp-mark--tech):not(.xp-mark--bluezo) { background: #f7eaeb; color: var(--accent); }
+.xp-mark:not(.xp-mark--fashion):not(.xp-mark--stem):not(.xp-mark--tech):not(.xp-mark--bluezo) { background: #f4f4f6; color: var(--accent); }
 .xp-role-type { border-color: #e5c9cc; color: #6e1119; }
 .xp-hero-action,
 .xp-site-visit { background: #18191c; }
@@ -191,12 +191,12 @@ body::before {
 .xp-tech-services-heading .section-label,
 .xp-stem-programs-heading .section-label,
 .xp-bluezo-services-heading .section-label,
-.xp-products .section-label { background: #f7eaeb; border-color: #e5c9cc; color: #6e1119; box-shadow: none; }
+.xp-products .section-label { background: #f4f4f6; border-color: #e3e4e7; color: #6e1119; box-shadow: none; }
 .xp-work-list li::before, .xp-offers li::before { background: var(--accent); }
 .xp-panel:hover, .xp-panel:focus-within, .xp-site-section:hover, .xp-site-section:focus-within { border-color: #ca9296; box-shadow: 0 17px 34px rgba(16, 36, 58, .09); }
 .xp-detail-grid { border-top-color: #e5e5e8; }
 .xp-work-list li, .xp-offers li { border-top-color: #e9e9ec; color: #585b61; }
-.xp-site-copy .section-label { background: #f7eaeb; border-color: #e5c9cc; color: #6e1119; }
+.xp-site-copy .section-label { background: #f4f4f6; border-color: #e3e4e7; color: #6e1119; }
 .xp-site-card { border-color: #e5e5e8; background: #fff; box-shadow: 0 10px 28px rgba(16, 36, 58, .07); }
 .xp-browser-bar { background: #f2f6f9; border-bottom-color: #e5e5e8; color: #586d61; }
 .xp-browser-dots i:first-child { background: #7fadc9; }

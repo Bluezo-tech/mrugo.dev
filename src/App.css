@@ -46,7 +46,7 @@ main {
   background: rgba(255, 255, 255, 0.88);
   border: 1px solid rgba(0, 0, 0, 0.07);
   border-radius: 999px;
-  box-shadow: 0 12px 36px rgba(35, 29, 19, 0.09);
+  box-shadow: 0 12px 36px rgba(17, 17, 17, 0.09);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
 }
@@ -398,7 +398,7 @@ footer a:focus-visible {
   border-radius: 50%;
 
   background: linear-gradient(145deg, #f3e9ea, #cddfd3);
-  box-shadow: 0 22px 55px rgba(75, 55, 25, 0.12);
+  box-shadow: 0 22px 55px rgba(17, 17, 17, 0.12);
 }
 
 .avatar-ring {
@@ -450,7 +450,7 @@ footer a:focus-visible {
   border-radius: 999px;
 
   background: rgba(255, 255, 255, 0.94);
-  box-shadow: 0 8px 24px rgba(35, 29, 19, 0.08);
+  box-shadow: 0 8px 24px rgba(17, 17, 17, 0.08);
 
   color: var(--card-title);
   font-size: 0.9rem;
@@ -676,7 +676,7 @@ footer a:focus-visible {
   border-radius: 20px;
 
   background: rgba(255, 255, 255, 0.78);
-  box-shadow: 0 10px 30px rgba(35, 29, 19, 0.06);
+  box-shadow: 0 10px 30px rgba(17, 17, 17, 0.06);
 
   text-align: center;
 }
@@ -753,7 +753,7 @@ footer a:focus-visible {
   border-radius: 20px;
 
   background: rgba(255, 255, 255, 0.72);
-  box-shadow: 0 12px 36px rgba(35, 29, 19, 0.07);
+  box-shadow: 0 12px 36px rgba(17, 17, 17, 0.07);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
 
@@ -765,7 +765,7 @@ footer a:focus-visible {
 
 .skills-card:hover {
   border-color: rgba(20, 103, 160, 0.3);
-  box-shadow: 0 18px 44px rgba(35, 29, 19, 0.1);
+  box-shadow: 0 18px 44px rgba(17, 17, 17, 0.1);
   transform: translateY(-3px);
 }
 
@@ -891,7 +891,7 @@ footer a:focus-visible {
   border-radius: 20px;
 
   background: rgba(255, 255, 255, 0.72);
-  box-shadow: 0 12px 36px rgba(35, 29, 19, 0.07);
+  box-shadow: 0 12px 36px rgba(17, 17, 17, 0.07);
 }
 
 .project-media {
@@ -1144,7 +1144,7 @@ footer a:focus-visible {
   border-radius: 16px;
 
   background: rgba(255, 255, 255, 0.8);
-  box-shadow: 0 8px 22px rgba(35, 29, 19, 0.05);
+  box-shadow: 0 8px 22px rgba(17, 17, 17, 0.05);
   text-decoration: none;
 
   transition:
@@ -1155,7 +1155,7 @@ footer a:focus-visible {
 
 a.social-card:hover {
   border-color: rgba(20, 103, 160, 0.35);
-  box-shadow: 0 12px 28px rgba(35, 29, 19, 0.08);
+  box-shadow: 0 12px 28px rgba(17, 17, 17, 0.08);
   transform: translateY(-2px);
 }
 
@@ -1298,7 +1298,7 @@ a.contact-line-item:hover {
   border-radius: 18px;
 
   background: rgba(255, 255, 255, 0.72);
-  box-shadow: 0 8px 24px rgba(35, 29, 19, 0.05);
+  box-shadow: 0 8px 24px rgba(17, 17, 17, 0.05);
   text-decoration: none;
 
   transition:
@@ -1309,7 +1309,7 @@ a.contact-line-item:hover {
 
 .contact-card:hover {
   border-color: rgba(20, 103, 160, 0.35);
-  box-shadow: 0 12px 30px rgba(35, 29, 19, 0.08);
+  box-shadow: 0 12px 30px rgba(17, 17, 17, 0.08);
   transform: translateY(-2px);
 }
 
@@ -1349,7 +1349,7 @@ a.contact-line-item:hover {
   border-radius: 24px;
 
   background: rgba(255, 255, 255, 0.88);
-  box-shadow: 0 14px 40px rgba(35, 29, 19, 0.08);
+  box-shadow: 0 14px 40px rgba(17, 17, 17, 0.08);
 }
 
 .form-columns {
@@ -2552,7 +2552,7 @@ body::before {
   border: 1px solid rgba(0, 0, 0, 0.08);
   border-radius: 20px;
   background: rgba(255, 255, 255, 0.85);
-  box-shadow: 0 12px 36px rgba(35, 29, 19, 0.07);
+  box-shadow: 0 12px 36px rgba(17, 17, 17, 0.07);
 }
 
 .book-stage {
@@ -2694,7 +2694,7 @@ body::before {
   border: 1px solid rgba(0, 0, 0, 0.08);
   border-radius: 20px;
   background: rgba(255, 255, 255, 0.85);
-  box-shadow: 0 12px 36px rgba(35, 29, 19, 0.07);
+  box-shadow: 0 12px 36px rgba(17, 17, 17, 0.07);
 }
 
 .zip-file {
@@ -3515,7 +3515,7 @@ a.project-card {
   border: 1px solid var(--border);
   border-radius: 20px;
   background: rgba(255, 255, 255, 0.9);
-  box-shadow: 0 14px 40px rgba(35, 29, 19, 0.07);
+  box-shadow: 0 14px 40px rgba(17, 17, 17, 0.07);
 }
 
 .support-page-rails {
@@ -4281,7 +4281,7 @@ a.contact-line-item {
   .ebook-preview-grid .book-card:hover {
     transform: translateY(-4px);
     border-color: rgba(20, 103, 160, 0.3);
-    box-shadow: 0 18px 44px rgba(35, 29, 19, 0.12);
+    box-shadow: 0 18px 44px rgba(17, 17, 17, 0.12);
   }
 
   a.contact-line-item:hover {
@@ -4289,7 +4289,7 @@ a.contact-line-item {
   }
 
   .contact-form:hover {
-    box-shadow: 0 18px 44px rgba(35, 29, 19, 0.1);
+    box-shadow: 0 18px 44px rgba(17, 17, 17, 0.1);
   }
 }
 
