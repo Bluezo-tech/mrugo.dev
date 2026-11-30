@@ -1,6 +1,6 @@
 /* A calm light/dark system shared by every route. Company brand artwork keeps its own colors. */
 :root{
-  --bg:#fff;--page-muted:#f5f5f7;--surface:#fff;--field-bg:#f0f1f3;--field-hover:#e9eaed;--field-selected:#f4f4f6;
+  --bg:#fff;--page-muted:#ffffff;--surface:#fff;--field-bg:#f0f1f3;--field-hover:#e9eaed;--field-selected:#ffffff;
   --border:#e3e4e7;--text:#5b5d63;--text-h:#18191c;--card-title:#202124;--nav:#33353a;--muted:#74777d;
   --accent:#7b1720;--accent-from:#7b1720;--accent-mid:#7b1720;--accent-to:#7b1720;--gold-light:#f4f4f6;--gold-dark:#6e1119;
   --button:#171719;--button-hover:#6e1119;--dark:#171719;--dark-soft:#252528;--code-bg:#f0f1f3;
@@ -9,7 +9,7 @@ html{color-scheme:light}
 .hero-section--large h1{font-size:clamp(3rem,4.6vw,4rem)}
 @media(max-width:700px){.hero-section--large h1{font-size:clamp(2.6rem,9vw,3.1rem)}}
 body::before{display:none}
-.site-header{background:rgba(255,255,255,.93);border-bottom-color:#e8e8eb;box-shadow:none}
+.site-header{background:#ffffff;border-bottom-color:#e8e8eb;box-shadow:none}
 .hero-section,.xp-page,.page-section{background-color:var(--bg)}
 .about-section,.skills-section,.organizations-section,.experience-section,.projects-section,.source-section,.ebooks-section,.classes-section,.contact-section,.support-section{background-color:transparent}
 .section-label{background:var(--field-selected);border-color:var(--border);color:var(--accent)}

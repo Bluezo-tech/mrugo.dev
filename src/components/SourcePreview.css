@@ -23,7 +23,7 @@
   border: 1px solid rgba(123,23,32,.24);
   border-bottom: 0;
   border-radius: 12px 12px 0 0;
-  background: #f5e8ea;
+  background: #ffffff;
 }
 .source-preview-grid .zip-card::after {
   content: "";
@@ -32,6 +32,5 @@
   left: 16px;
   right: 16px;
   height: 5px;
-  background: repeating-linear-gradient(90deg, #c78d93 0 4px, transparent 4px 7px);
-  opacity: .75;
+  background: #ffffff;
 }

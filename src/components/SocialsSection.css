@@ -30,7 +30,7 @@
   height: 36px;
   margin-left: auto;
   border-radius: 10px;
-  background: rgba(123,23,32,.08);
+  background: #ffffff;
   color: var(--accent);
 }
 .socials-section .social-message-icon svg { width: 19px; height: 19px; }
@@ -71,6 +71,6 @@
   .socials-section .social-card { transition: none; }
   .socials-section a.social-card:hover { transform: none; }
 }
-.socials-section .cms-social-card .social-icon-square{display:grid;place-items:center;font-weight:800;font-size:1.1rem;color:var(--accent);background:rgba(123,23,32,.08)}
+.socials-section .cms-social-card .social-icon-square{display:grid;place-items:center;font-weight:800;font-size:1.1rem;color:var(--accent);background:#ffffff}
 .socials-section .cms-social-card .social-icon-square img{width:26px;height:26px;object-fit:contain}
 .socials-section .cms-social-card .social-mark{margin-left:auto;color:var(--accent);font-size:1.2rem}

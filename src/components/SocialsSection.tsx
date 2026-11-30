@@ -1,4 +1,3 @@
-import type { CSSProperties } from 'react'
 import './SocialsSection.css'
 import { SOCIALS } from '../data/content'
 import { LinkedInIcon, PlusIcon } from './Icons'
@@ -8,17 +7,15 @@ function SocialIconSquare({
   id,
   slug,
   color,
-  tint,
 }: {
   id: string
   slug?: string
   color?: string
-  tint?: string
 }) {
   return (
     <span
       className={`social-icon-square social-icon-${id}`}
-      style={{ background: tint, color: color ? `#${color}` : undefined } as CSSProperties}
+      style={{ color: color ? `#${color}` : undefined }}
       aria-hidden="true"
     >
       {id === 'linkedin' ? (
@@ -57,7 +54,6 @@ function SocialsSection() {
                 id={social.id}
                 slug={social.iconSlug}
                 color={social.iconColor}
-                tint={social.tint}
               />
               <span className="social-card-text">
                 <span className="social-name">{social.label}</span>
@@ -79,7 +75,6 @@ function SocialsSection() {
                 id={social.id}
                 slug={social.iconSlug}
                 color={social.iconColor}
-                tint={social.tint}
               />
               <span className="social-card-text">
                 <span className="social-name">{social.label}</span>

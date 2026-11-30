@@ -57,7 +57,7 @@ body::before {
 }
 
 .section-label {
-  background: #f4f4f6;
+  background: #ffffff;
   border: 1px solid #e3e4e7;
   box-shadow: none;
   color: #6e1119;
@@ -166,7 +166,7 @@ body::before {
 @keyframes organizations-scroll { to { transform: translateX(-50%); } }
 
 .project-preview-card .project-media {
-  background: #f4f4f6;
+  background: #ffffff;
   border-color: #e5e5e8;
 }
 .project-preview-art { border-color: #c4dacb; background: #fff; box-shadow: 0 12px 30px rgba(16, 36, 58, .07); }

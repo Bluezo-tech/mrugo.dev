@@ -39,7 +39,7 @@
 .catalog-page .book-btn::after, .ebook-preview-grid .book-btn::after, .catalog-page .zip-cta::after, .source-preview-grid .zip-cta::after { content: ' ›'; }
 .catalog-page .book-btn:disabled, .ebook-preview-grid .book-btn:disabled, .catalog-page .zip-cta:disabled, .source-preview-grid .zip-cta:disabled { color: #6b7280; cursor: default; }
 .catalog-page .zip-card, .source-preview-grid .zip-card { min-width: 0; padding: 22px; border: 1px solid #dedfe2; border-radius: 24px; background: #fff; box-shadow: 0 1px 1px #0000000b; }
-.catalog-page .zip-icon, .source-preview-grid .zip-icon { width: 62px; height: 70px; border: 1px solid #e8e8e8; border-radius: 9px; background: #fafafa; color: #24262b; }
+.catalog-page .zip-icon, .source-preview-grid .zip-icon { width: 62px; height: 70px; border: 1px solid #e8e8e8; border-radius: 9px; background: #ffffff; color: #24262b; }
 .catalog-page .zip-icon-mark, .source-preview-grid .zip-icon-mark { width: 34px; height: 42px; }
 .catalog-page .zip-name, .source-preview-grid .zip-name { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: .95rem; font-weight: 500; }
 .catalog-page .zip-size, .source-preview-grid .zip-size { margin-top: 4px; color: #73777f; font-size: .92rem; }
