@@ -83,7 +83,7 @@ export default defineConfig(({ mode }) => {
   const configuredUrl = env.VITE_PUBLIC_SITE_URL?.trim()
   const vercelUrl = process.env.VERCEL_ENV === 'production' ? process.env.VERCEL_PROJECT_PRODUCTION_URL : undefined
   const cloudflareUrl = process.env.CF_PAGES_BRANCH === 'main' ? process.env.CF_PAGES_URL : undefined
-  const siteUrl = configuredUrl || (cloudflareUrl || (vercelUrl ? `https://${vercelUrl}` : ''))
+  const siteUrl = configuredUrl || (cloudflareUrl || vercelUrl ? 'https://mrugo.dev' : '')
   const indexable = Boolean(siteUrl) && (Boolean(configuredUrl) || process.env.VERCEL_ENV === 'production' || Boolean(cloudflareUrl))
   return {
   plugins: [react(), localVoiceTranscription(), publicSiteMetadata(siteUrl, indexable)],

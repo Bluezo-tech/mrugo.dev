@@ -44,6 +44,7 @@ function allowedOrigin(origin: string | null) {
         /^172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}$/.test(url.hostname)
     }
     if (origin === 'https://mrugo.pages.dev') return true
+    if (origin === 'https://mrugo.dev') return true
     return (Deno.env.get('PORTFOLIO_ORIGINS') ?? '').split(',').map((item) => item.trim()).includes(origin)
   } catch { return false }
 }

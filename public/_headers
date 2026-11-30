@@ -1,0 +1,8 @@
+/.well-known/apple-developer-merchantid-domain-association
+  Content-Type: application/text
+
+https://mrugo.pages.dev/*
+  X-Robots-Tag: noindex
+
+https://:version.mrugo.pages.dev/*
+  X-Robots-Tag: noindex

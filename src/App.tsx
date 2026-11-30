@@ -41,7 +41,7 @@ function RouteMetadata() {
   const { pathname } = useLocation()
   useEffect(() => {
     const root = import.meta.env.VITE_PUBLIC_SITE_URL?.replace(/\/$/, '') ||
-      (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' ? '' : window.location.origin)
+      (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' ? '' : 'https://mrugo.dev')
     if (!root) return
     const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]') || document.createElement('link')
     canonical.rel = 'canonical'
