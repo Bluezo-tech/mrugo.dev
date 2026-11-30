@@ -37,7 +37,7 @@
 /* Centred support panel. */
 .bluezo-chat-root { position: fixed; inset: auto 0 0 auto; z-index: 120; }
 .bluezo-chat-root.is-open::before { content: ''; position: fixed; inset: 0; background: #17121770; }
-.bluezo-chat-opener { position: fixed; right: max(15px, env(safe-area-inset-right)); bottom: max(20px, env(safe-area-inset-bottom)); width: 110px; z-index: 122; touch-action: none; user-select: none; }
+.bluezo-chat-opener { position: fixed; right: max(15px, env(safe-area-inset-right)); bottom: max(20px, env(safe-area-inset-bottom)); width: 110px; z-index: 122; touch-action: pan-y; user-select: none; }
 .bluezo-chat-opener > span:last-child { margin-top: -6px; padding: 6px 10px; min-width: 105px; text-align: center; font-size: 11px; }
 .bz-character-frame { width: 94px; height: 94px; border: 1px solid #e8e0dc; border-radius: 22px; background: #fff; overflow: hidden; }
 .bz-character-frame img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; animation: none; }

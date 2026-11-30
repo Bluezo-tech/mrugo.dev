@@ -2,7 +2,7 @@
   position: fixed;
   z-index: 92;
   right: 20px;
-  bottom: 174px;
+  bottom: 143px;
   display: flex;
   align-items: center;
   justify-content: flex-end;
@@ -14,7 +14,7 @@
   background: transparent;
   color: #262a2e;
   cursor: pointer;
-  touch-action: none;
+  touch-action: pan-y;
   user-select: none;
   transition: opacity .8s ease;
 }
@@ -76,7 +76,7 @@ body:has(.bluezo-call-panel) .floating-payment-support { opacity: 0; pointer-eve
   100% { opacity: 1; transform: translateY(0); }
 }
 @media (max-width: 600px) {
-  .floating-payment-support { right: 14px; bottom: calc(155px + env(safe-area-inset-bottom)); }
+  .floating-payment-support { right: 14px; bottom: calc(125px + env(safe-area-inset-bottom)); }
   .floating-payment-support-icon, .floating-payment-support { width: 48px; height: 48px; }
   .floating-payment-support-icon svg { width: 23px; height: 23px; }
   .floating-payment-support.is-showing-label .floating-payment-support-icon { translate: -104px 0; }

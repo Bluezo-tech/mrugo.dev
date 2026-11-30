@@ -1,38 +1,30 @@
-import { useEffect, useRef, useState, type FormEvent, type PointerEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import PhoneInput, { isValidPhoneNumber, type Value } from 'react-phone-number-input'
 import { submitInquiry } from '../lib/inquiries'
 import SupportModal from './SupportModal'
 import InquirySuccess from './InquirySuccess'
 import BluezoCall from './BluezoCall'
-import idleImage from '../assets/images/bluezo-support/v1-01-idle-white-poster.webp'
-import idleVideo from '../assets/images/bluezo-support/v1-01-idle-white-loop.mp4'
-import workingImage from '../assets/images/bluezo-support/v1-02-working-typing-white-poster.webp'
-import workingVideo from '../assets/images/bluezo-support/v1-02-working-typing-active-loop.mp4'
-import thinkingImage from '../assets/images/bluezo-support/v1-03-thinking-looking-around-white-poster.webp'
-import thinkingVideo from '../assets/images/bluezo-support/v1-03-thinking-looking-around-white-loop.mp4'
-import speakingImage from '../assets/images/bluezo-support/v1-04-speaking-waving-white-poster.webp'
-import speakingVideo from '../assets/images/bluezo-support/v1-04-speaking-waving-white-loop.mp4'
-import yawningImage from '../assets/images/bluezo-support/v1-05-yawning-white-poster.webp'
-import yawningVideo from '../assets/images/bluezo-support/v1-05-yawning-white-loop.mp4'
-import turningImage from '../assets/images/bluezo-support/v1-06-turning-around-white-poster.webp'
-import turningVideo from '../assets/images/bluezo-support/v1-06-turning-around-white-loop.mp4'
-import listeningImage from '../assets/images/bluezo-support/v1-07-half-eyes-listening-white-poster.webp'
-import listeningVideo from '../assets/images/bluezo-support/v1-07-half-eyes-listening-white-loop.mp4'
-import generatingImage from '../assets/images/bluezo-support/v1-08-camera-motion-white-poster.webp'
-import generatingVideo from '../assets/images/bluezo-support/v1-08-camera-motion-white-loop.mp4'
+import idleImage from '../assets/images/bluezo-support/v2-01-idle-white-poster.webp'
+import idleVideo from '../assets/images/bluezo-support/v2-01-idle-white-loop.mp4'
+import workingImage from '../assets/images/bluezo-support/v2-02-working-typing-white-poster.webp'
+import workingVideo from '../assets/images/bluezo-support/v2-02-working-typing-active-loop.mp4'
+import thinkingImage from '../assets/images/bluezo-support/v2-03-thinking-looking-around-white-poster.webp'
+import thinkingVideo from '../assets/images/bluezo-support/v2-03-thinking-looking-around-white-loop.mp4'
+import speakingImage from '../assets/images/bluezo-support/v2-04-speaking-waving-white-poster.webp'
+import speakingVideo from '../assets/images/bluezo-support/v2-04-speaking-waving-white-loop.mp4'
+import yawningImage from '../assets/images/bluezo-support/v2-05-yawning-white-poster.webp'
+import yawningVideo from '../assets/images/bluezo-support/v2-05-yawning-white-loop.mp4'
+import turningImage from '../assets/images/bluezo-support/v2-06-turning-around-white-poster.webp'
+import turningVideo from '../assets/images/bluezo-support/v2-06-turning-around-white-loop.mp4'
+import listeningImage from '../assets/images/bluezo-support/v2-07-half-eyes-listening-white-poster.webp'
+import listeningVideo from '../assets/images/bluezo-support/v2-07-half-eyes-listening-white-loop.mp4'
+import generatingImage from '../assets/images/bluezo-support/v2-08-camera-motion-white-poster.webp'
+import generatingVideo from '../assets/images/bluezo-support/v2-08-camera-motion-white-loop.mp4'
 import './BluezoChat.css'
 
 type ChatCard = 'contact' | 'hire' | 'payment'
 type Entry = { id: number; role: 'visitor' | 'assistant'; text: string; card?: ChatCard; page?: { label: string; href: string } }
-type LauncherPosition = { x: number; y: number }
-const launcherPositionKey = (size: 'mobile' | 'desktop') => `bluezo-ai-position-v3-${size}`
-const readLauncherPosition = (size: 'mobile' | 'desktop'): LauncherPosition | null => {
-  try {
-    const saved = localStorage.getItem(launcherPositionKey(size))
-    return saved ? JSON.parse(saved) as LauncherPosition : null
-  } catch { return null }
-}
 function Icon({ kind }: { kind: 'close' | 'call' | 'mic' | 'send' | 'trash' }) {
   const paths = {
     close: <path d="M5 5l14 14M19 5 5 19" />,
@@ -188,10 +180,6 @@ export default function BluezoChat() {
   const [formAssistance, setFormAssistance] = useState<'contact' | 'hire' | null>(null)
   const [wave, setWave] = useState(false)
   const [hint, setHint] = useState(true)
-  const launcherSize = useRef<'mobile' | 'desktop'>(window.innerWidth <= 600 ? 'mobile' : 'desktop')
-  const [dragPosition, setDragPosition] = useState<LauncherPosition | null>(() => readLauncherPosition(launcherSize.current))
-  const dragRef = useRef<{ x: number; y: number; left: number; top: number; moved: boolean } | null>(null)
-  const suppressClick = useRef(false)
   const listRef = useRef<HTMLDivElement>(null)
   const nextId = useRef(0)
   const replyTimer = useRef<number | undefined>(undefined)
@@ -221,23 +209,6 @@ export default function BluezoChat() {
     document.documentElement.style.overflow = 'hidden'
     return () => { document.documentElement.style.overflow = previous }
   }, [open])
-  useEffect(() => {
-    const keepOnScreen = () => {
-      const size = window.innerWidth <= 600 ? 'mobile' : 'desktop'
-      if (size !== launcherSize.current) {
-        launcherSize.current = size
-        setDragPosition(readLauncherPosition(size))
-        return
-      }
-      setDragPosition(current => current ? {
-        x: Math.max(8, Math.min(window.innerWidth - 118, current.x)),
-        y: Math.max(8, Math.min(window.innerHeight - 152, current.y)),
-      } : null)
-    }
-    keepOnScreen()
-    window.addEventListener('resize', keepOnScreen)
-    return () => window.removeEventListener('resize', keepOnScreen)
-  }, [])
   useEffect(() => () => { window.clearTimeout(replyTimer.current); window.clearInterval(revealTimer.current); window.clearTimeout(typingTimer.current); window.clearInterval(recordingTimer.current); window.cancelAnimationFrame(animationFrame.current || 0); void audioContext.current?.close(); discardRecording.current = true; recorderRef.current?.stop(); recordingStream.current?.getTracks().forEach(track => track.stop()) }, [])
   useEffect(() => {
     setWave(true)
@@ -470,44 +441,6 @@ export default function BluezoChat() {
     navigate(href)
     if (href.startsWith('/#')) window.requestAnimationFrame(() => document.getElementById(href.slice(2))?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
   }
-  function pointerDown(event: PointerEvent<HTMLButtonElement>) {
-    if (open) return
-    suppressClick.current = false
-    const button = event.currentTarget
-    const pointerId = event.pointerId
-    button.setPointerCapture(pointerId)
-    const rect = button.getBoundingClientRect()
-    dragRef.current = { x: event.clientX, y: event.clientY, left: rect.left, top: rect.top, moved: false }
-    const move = (moveEvent: globalThis.PointerEvent) => {
-      const drag = dragRef.current
-      if (!drag || moveEvent.pointerId !== pointerId) return
-      const dx = moveEvent.clientX - drag.x, dy = moveEvent.clientY - drag.y
-      if (Math.abs(dx) + Math.abs(dy) > 6) drag.moved = true
-      if (!drag.moved) return
-      const x = Math.max(8, Math.min(window.innerWidth - button.offsetWidth - 8, drag.left + dx))
-      const y = Math.max(8, Math.min(window.innerHeight - button.offsetHeight - 8, drag.top + dy))
-      button.style.left = `${x}px`
-      button.style.top = `${y}px`
-      button.style.right = 'auto'
-      button.style.bottom = 'auto'
-    }
-    const finish = (upEvent: globalThis.PointerEvent) => {
-      if (upEvent.pointerId !== pointerId) return
-      window.removeEventListener('pointermove', move)
-      window.removeEventListener('pointerup', finish)
-      window.removeEventListener('pointercancel', finish)
-      if (dragRef.current?.moved) {
-        suppressClick.current = true
-        const nextPosition = { x: parseFloat(button.style.left), y: parseFloat(button.style.top) }
-        setDragPosition(nextPosition)
-        localStorage.setItem(launcherPositionKey(launcherSize.current), JSON.stringify(nextPosition))
-      }
-      dragRef.current = null
-    }
-    window.addEventListener('pointermove', move)
-    window.addEventListener('pointerup', finish)
-    window.addEventListener('pointercancel', finish)
-  }
   const state = recording || visitorTyping ? 'listening' : pending || transcribing || micRequesting || checkingLabel || sendingInquiry ? 'thinking' : speaking || replyTyping ? 'talking' : 'idle'
   const visitorMessages = entries.filter(entry => entry.role === 'visitor').map(entry => entry.text).reverse()
   const initialEmail = visitorMessages.map(text => text.match(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/i)?.[0]).find(Boolean) || ''
@@ -529,6 +462,6 @@ export default function BluezoChat() {
       {recording ? <div className="bluezo-chat-composer bluezo-chat-recording"><button type="button" onClick={() => finishRecording('delete')} aria-label="Delete voice note"><Icon kind="trash" /></button><span className="bluezo-recording-time">{Math.floor(recordingSeconds / 60)}:{String(recordingSeconds % 60).padStart(2, '0')}</span><canvas ref={waveform} className="bluezo-recording-waveform" aria-label="Live microphone waveform" /><button type="button" onClick={() => finishRecording('stop')} aria-label="Stop recording and transcribe" className="bluezo-recording-stop"><span /></button><button type="button" onClick={() => finishRecording('send')} aria-label="Send voice note for transcription" className="bluezo-recording-send"><Icon kind="send" /></button></div> : <form className="bluezo-chat-composer" onSubmit={send}><label className="sr-only" htmlFor="bluezo-chat-message">Message Bluezo Support</label><input id="bluezo-chat-message" value={draft} onChange={e => onDraftChange(e.target.value)} placeholder="Message" maxLength={5000} /><button type="button" className="bluezo-chat-mic" onClick={toggleRecording} disabled={pending || transcribing || replyTyping || micRequesting} aria-label="Record voice note"><Icon kind="mic" /></button><button type="submit" disabled={pending || transcribing || replyTyping || !draft.trim()} aria-label="Send chat message"><Icon kind="send" /></button></form>}
     </section>}
     {!open && !callOpen && hint && <span className="bluezo-chat-hint">Click me</span>}
-    {!open && !callOpen && <button type="button" className="bluezo-chat-opener" draggable={false} onDragStart={event => event.preventDefault()} style={dragPosition ? { left: dragPosition.x, top: dragPosition.y, right: 'auto', bottom: 'auto' } : undefined} onPointerDown={pointerDown} onClick={() => { if (suppressClick.current) { suppressClick.current = false; return }; openChat() }} aria-label="Open Bluezo AI" aria-expanded={false}><Character state="idle" wave={wave} /><span className="bluezo-chat-name">Bluezo AI</span></button>}
+    {!open && !callOpen && <button type="button" className="bluezo-chat-opener" draggable={false} onDragStart={event => event.preventDefault()} onClick={openChat} aria-label="Open Bluezo AI" aria-expanded={false}><Character state="idle" wave={wave} /><span className="bluezo-chat-name">Bluezo AI</span></button>}
   </div>
 }
