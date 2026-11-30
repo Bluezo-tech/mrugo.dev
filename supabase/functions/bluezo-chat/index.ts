@@ -13,6 +13,7 @@ function originAllowed(origin: string | null) {
   try {
     const url = new URL(origin)
     if (url.protocol === 'http:' && url.port === '5173' && ['localhost', '127.0.0.1'].includes(url.hostname)) return true
+    if (origin === 'https://mrugo.pages.dev') return true
     return (Deno.env.get('PORTFOLIO_ORIGINS') ?? '').split(',').map(value => value.trim()).includes(origin)
   } catch { return false }
 }

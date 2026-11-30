@@ -10,6 +10,7 @@ function originAllowed(origin: string | null) {
   try {
     const u = new URL(origin)
     if (u.protocol === 'http:' && /^517[3-9]$/.test(u.port) && (u.hostname === 'localhost' || u.hostname === '127.0.0.1' || /^192\.168\.\d{1,3}\.\d{1,3}$/.test(u.hostname) || /^10\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(u.hostname) || /^172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}$/.test(u.hostname))) return true
+    if (origin === 'https://mrugo.pages.dev') return true
     return (Deno.env.get('PORTFOLIO_ORIGINS') ?? '').split(',').map((v) => v.trim()).includes(origin)
   } catch { return false }
 }
