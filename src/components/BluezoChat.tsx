@@ -313,7 +313,8 @@ export default function BluezoChat() {
     }
     setPending(true)
     try {
-      const url = import.meta.env.VITE_BLUEZO_CHAT_WEBHOOK_URL || (import.meta.env.VITE_SUPABASE_URL ? `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/bluezo-chat` : '')
+      const hostedUrl = import.meta.env.VITE_SUPABASE_URL ? `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/bluezo-chat` : ''
+      const url = import.meta.env.DEV ? (import.meta.env.VITE_BLUEZO_CHAT_WEBHOOK_URL || hostedUrl) : hostedUrl
       if (!url) throw new Error('Chat is not connected yet.')
       const controller = new AbortController()
       const timeout = window.setTimeout(() => controller.abort(), 65000)
