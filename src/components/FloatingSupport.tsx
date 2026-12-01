@@ -6,6 +6,7 @@ import './FloatingSupport.css'
 export default function FloatingSupport() {
   const [open, setOpen] = useState(false)
   const [visible, setVisible] = useState(false)
+  const [avoidHero, setAvoidHero] = useState(false)
   const [showLabel, setShowLabel] = useState(false)
   const [closingLabel, setClosingLabel] = useState(false)
   const wasLabelVisible = useRef(false)
@@ -38,14 +39,30 @@ export default function FloatingSupport() {
     return () => { timers.forEach(window.clearTimeout); window.clearInterval(repeatTimer) }
   }, [])
 
+  useEffect(() => {
+    const update = () => {
+      if (window.innerWidth > 600) { setAvoidHero(false); return }
+      const lowerViewport = window.innerHeight - 160
+      const overlapsControls = (selector: string) => {
+        const rect = document.querySelector(selector)?.getBoundingClientRect()
+        return Boolean(rect && rect.top < window.innerHeight && rect.bottom > lowerViewport)
+      }
+      setAvoidHero(overlapsControls('.hero-actions') || overlapsControls('.tech-stripe'))
+    }
+    update()
+    window.addEventListener('scroll', update, { passive: true })
+    window.addEventListener('resize', update)
+    return () => { window.removeEventListener('scroll', update); window.removeEventListener('resize', update) }
+  }, [])
+
   return <>
     <button
       type="button"
-      className={`floating-payment-support${visible ? '' : ' is-hidden'}${showLabel ? ' is-showing-label' : ''}${closingLabel ? ' is-closing-label' : ''}`}
+      className={`floating-payment-support${visible && !avoidHero ? '' : ' is-hidden'}${showLabel ? ' is-showing-label' : ''}${closingLabel ? ' is-closing-label' : ''}`}
       aria-label="Support the work"
       aria-haspopup="dialog"
-      aria-hidden={!visible}
-      tabIndex={visible ? 0 : -1}
+      aria-hidden={!visible || avoidHero}
+      tabIndex={visible && !avoidHero ? 0 : -1}
       onClick={() => setOpen(true)}
     >
       <span className="floating-payment-support-label">Support me</span>
