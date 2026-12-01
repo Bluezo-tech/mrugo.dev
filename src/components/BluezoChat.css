@@ -470,7 +470,14 @@
     height: 54px;
   }
   .bluezo-chat-root:not(.is-open) .bluezo-chat-opener > .bluezo-chat-name {
-    display: none;
+    display: block;
+    position: absolute;
+    right: 58px;
+    bottom: 8px;
+    margin: 0;
+    padding: 6px 9px;
+    font-size: 11px;
+    white-space: nowrap;
   }
   .bluezo-chat-hint { display: none; }
 }
