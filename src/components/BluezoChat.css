@@ -378,10 +378,10 @@
 @keyframes bluezo-status-pulse { 50% { opacity: .3; transform: scale(.7); } }
 @keyframes bluezo-dot { 50% { opacity: .3; transform: translateY(-3px); } }
 @keyframes bluezo-spin { to { transform: rotate(360deg); } }
-.bz-character-frame.bz-idle video { animation: bz-idle-breathe 4.8s ease-in-out infinite !important; }
+.bz-character-frame.bz-idle video { animation: none !important; }
 .bz-character-frame.bz-thinking video { animation: none !important; }
-.bz-character-frame.bz-talking video { animation: bz-visible-talking .9s ease-in-out infinite !important; }
-.bz-character-frame.bz-listening video { animation: bz-idle-breathe 3s ease-in-out infinite !important; }
+.bz-character-frame.bz-talking video { animation: none !important; }
+.bz-character-frame.bz-listening video { animation: none !important; }
 @keyframes bz-visible-working { 50% { transform: translateY(-5px); } }
 @keyframes bz-visible-talking { 50% { transform: translateY(-4px); } }
 .bluezo-chat-bubble--visitor, .bluezo-chat-bubble--visitor p { color: #fff !important; }
