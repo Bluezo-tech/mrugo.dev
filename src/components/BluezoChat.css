@@ -452,7 +452,7 @@
 }
 .bluezo-chat-window.has-messages .bluezo-chat-header-identity .bz-character-frame { width: 60px !important; height: 60px !important; }
 @media (max-width: 600px) {
-  .bluezo-chat-root:not(.is-open) .bluezo-chat-opener { bottom: 0; }
+  .bluezo-chat-root:not(.is-open) .bluezo-chat-opener { bottom: 16px; }
   .bluezo-chat-hint { display: none; }
 }
 .bluezo-chat-window:not(.has-messages) .bluezo-chat-header-identity .bz-character-frame { width: 148px !important; height: 148px !important; }
