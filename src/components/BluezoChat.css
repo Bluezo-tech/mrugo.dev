@@ -37,7 +37,7 @@
 /* Centred support panel. */
 .bluezo-chat-root { position: fixed; inset: auto 0 0 auto; z-index: 120; }
 .bluezo-chat-root.is-open::before { content: ''; position: fixed; inset: 0; background: #17121770; }
-.bluezo-chat-opener { position: fixed; right: max(15px, env(safe-area-inset-right)); bottom: max(20px, env(safe-area-inset-bottom)); width: 110px; z-index: 122; touch-action: pan-y; user-select: none; }
+.bluezo-chat-opener { position: fixed; right: max(15px, env(safe-area-inset-right)); bottom: max(20px, env(safe-area-inset-bottom)); width: 110px; z-index: 122; touch-action: none; user-select: none; }
 .bluezo-chat-opener > span:last-child { margin-top: -6px; padding: 6px 10px; min-width: 105px; text-align: center; font-size: 11px; }
 .bz-character-frame { width: 94px; height: 94px; border: 1px solid #e8e0dc; border-radius: 22px; background: #fff; overflow: hidden; }
 .bz-character-frame img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; animation: none; }
@@ -451,34 +451,16 @@
   }
 }
 .bluezo-chat-window.has-messages .bluezo-chat-header-identity .bz-character-frame { width: 60px !important; height: 60px !important; }
+@media (max-width: 600px) {
+  .bluezo-chat-root:not(.is-open) .bluezo-chat-opener { bottom: 0; }
+  .bluezo-chat-hint { display: none; }
+}
 .bluezo-chat-window:not(.has-messages) .bluezo-chat-header-identity .bz-character-frame { width: 148px !important; height: 148px !important; }
 .bluezo-status-listening { font-size: 14px; }
 .bluezo-chat-bubble audio { display: block; width: min(240px, 100%); margin-top: 6px; }
 .bluezo-chat-recording { display: flex; align-items: center; gap: 12px; min-height: 62px; }
 .bluezo-chat-recording button { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border: 0; border-radius: 50%; background: #f3f3f3; color: #29282b; cursor: pointer; }
 .bluezo-chat-recording button:last-child { margin-left: auto; background: #0879ed; color: #fff; }
-
-/* Keep the closed launcher compact so it does not cover mobile content. */
-@media (max-width: 600px) {
-  .bluezo-chat-root:not(.is-open) .bluezo-chat-opener {
-    right: max(10px, env(safe-area-inset-right));
-    bottom: max(0px, env(safe-area-inset-bottom));
-    width: 86px;
-  }
-  .bluezo-chat-root:not(.is-open) .bluezo-chat-opener .bz-character-frame {
-    width: 70px;
-    height: 70px;
-  }
-  .bluezo-chat-root:not(.is-open) .bluezo-chat-opener > .bluezo-chat-name {
-    display: block;
-    position: static;
-    margin: 2px 0 0;
-    padding: 6px 9px;
-    font-size: 11px;
-    white-space: nowrap;
-  }
-  .bluezo-chat-hint { display: none; }
-}
 .bluezo-recording-time { display: inline-flex; align-items: center; gap: 5px; min-width: 58px; font-variant-numeric: tabular-nums; font-size: 13px; }
 .bluezo-recording-time svg { width: 16px; height: 16px; color: #761a29; animation: bluezo-status-pulse 1s ease-in-out infinite; }
 @media (max-width:600px) {

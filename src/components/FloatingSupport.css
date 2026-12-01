@@ -1,8 +1,8 @@
 .floating-payment-support {
   position: fixed;
   z-index: 92;
-  right: 43px;
-  bottom: 225px;
+  right: 20px;
+  bottom: 174px;
   display: flex;
   align-items: center;
   justify-content: flex-end;
@@ -14,7 +14,7 @@
   background: transparent;
   color: #262a2e;
   cursor: pointer;
-  touch-action: pan-y;
+  touch-action: none;
   user-select: none;
   transition: opacity .8s ease;
 }
@@ -29,6 +29,7 @@
   border-radius: 50%;
   background: #fff;
   box-shadow: 0 7px 24px #17171720;
+  animation: floating-support-breathe 4.5s ease-in-out infinite;
   transition: translate .8s cubic-bezier(.22,1,.36,1);
 }
 .floating-payment-support.is-showing-label .floating-payment-support-icon { translate: -112px 0; }
@@ -64,8 +65,6 @@ body:has(.bluezo-call-panel) .floating-payment-support { opacity: 0; pointer-eve
   opacity: 1;
   clip-path: inset(0 0 0 0 round 999px);
 }
-.floating-payment-support-label { display: none; }
-.floating-payment-support.is-showing-label .floating-payment-support-icon { translate: none; }
 @keyframes floating-support-breathe { 50% { transform: translateY(-3px); } }
 @keyframes floating-support-coin-drop {
   0% { opacity: 0; transform: translateY(-9px); }
@@ -78,10 +77,10 @@ body:has(.bluezo-call-panel) .floating-payment-support { opacity: 0; pointer-eve
   100% { opacity: 1; transform: translateY(0); }
 }
 @media (max-width: 600px) {
-  .floating-payment-support { right: 36px; bottom: calc(140px + env(safe-area-inset-bottom)); }
-  .floating-payment-support-icon, .floating-payment-support { width: 40px; height: 40px; }
+  .floating-payment-support { right: 14px; bottom: calc(155px + env(safe-area-inset-bottom)); }
+  .floating-payment-support-icon, .floating-payment-support { width: 48px; height: 48px; }
   .floating-payment-support-icon svg { width: 23px; height: 23px; }
-  .floating-payment-support.is-showing-label .floating-payment-support-icon { translate: none; }
+  .floating-payment-support.is-showing-label .floating-payment-support-icon { translate: -104px 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .floating-payment-support-icon { animation: none; }
