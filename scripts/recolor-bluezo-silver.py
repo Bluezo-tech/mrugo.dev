@@ -21,7 +21,11 @@ def recolor(r, g, b):
     # Smooth transitions avoid a hard edge around the pink cheek highlights.
     mask = clamp((45 - (r - g)) / 20) * clamp((70 - (g - b)) / 30) * clamp((b - 60) / 40)
     gray = min(255, (r + g + b) / 3 + 6)
-    return tuple((channel * (1 - mask) + min(255, gray + tint) * mask) / 255 for channel, tint in zip((r, g, b), (-5, -2, 2)))
+    silver = [channel * (1 - mask) + min(255, gray + tint) * mask for channel, tint in zip((r, g, b), (-5, -2, 2))]
+    # The source videos have an almost-white backdrop. Make it exact white so
+    # its rectangular bounds cannot show against the site's white surface.
+    backdrop = clamp((min(r, g, b) - 235) / 10) * clamp((14 - (max(r, g, b) - min(r, g, b))) / 8)
+    return tuple((channel * (1 - backdrop) + 255 * backdrop) / 255 for channel in silver)
 
 
 with LUT.open('w', encoding='ascii') as file:
@@ -35,7 +39,7 @@ with LUT.open('w', encoding='ascii') as file:
 imports = ''
 for component in ('BluezoChat.tsx', 'BluezoCall.tsx'):
     imports += (ROOT / 'src' / 'components' / component).read_text(encoding='utf-8')
-names = sorted(set(re.findall(r"bluezo-support/(v1-[^']+\.(?:mp4|webp))", imports)))
+names = sorted(set('v1-' + name for name in re.findall(r"bluezo-support/v3-([^']+\.(?:mp4|webp))", imports)))
 for name in names:
     source = ASSETS / name
     target = ASSETS / name.replace('v1-', 'v3-', 1)
