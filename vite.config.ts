@@ -60,12 +60,6 @@ function publicSiteMetadata(siteUrl: string, indexable: boolean): Plugin {
       if (!base) return html.replace('"url":"PUBLIC_PERSON_URL",', '')
       return html.replace('PUBLIC_PERSON_URL', `${base}/`).replace('<!-- PUBLIC_SITE_METADATA -->', [
         `<meta property="og:url" content="${base}/" />`,
-        `<meta property="og:image" content="${base}/ugo-profile.jpeg" />`,
-        `<meta property="og:image:type" content="image/jpeg" />`,
-        `<meta property="og:image:width" content="1080" />`,
-        `<meta property="og:image:height" content="1080" />`,
-        `<meta property="og:image:alt" content="Portrait of Ugochukwu Chukwuekem (Mr Ugo)" />`,
-        `<meta name="twitter:image" content="${base}/ugo-profile.jpeg" />`,
       ].join('\n    '))
     },
     generateBundle() {
