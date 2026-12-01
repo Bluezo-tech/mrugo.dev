@@ -462,19 +462,17 @@
 @media (max-width: 600px) {
   .bluezo-chat-root:not(.is-open) .bluezo-chat-opener {
     right: max(10px, env(safe-area-inset-right));
-    bottom: max(8px, env(safe-area-inset-bottom));
-    width: 56px;
+    bottom: max(0px, env(safe-area-inset-bottom));
+    width: 86px;
   }
   .bluezo-chat-root:not(.is-open) .bluezo-chat-opener .bz-character-frame {
-    width: 54px;
-    height: 54px;
+    width: 70px;
+    height: 70px;
   }
   .bluezo-chat-root:not(.is-open) .bluezo-chat-opener > .bluezo-chat-name {
     display: block;
-    position: absolute;
-    right: 58px;
-    bottom: 8px;
-    margin: 0;
+    position: static;
+    margin: 2px 0 0;
     padding: 6px 9px;
     font-size: 11px;
     white-space: nowrap;

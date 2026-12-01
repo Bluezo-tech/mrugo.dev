@@ -5,22 +5,22 @@ import { submitInquiry } from '../lib/inquiries'
 import SupportModal from './SupportModal'
 import InquirySuccess from './InquirySuccess'
 import BluezoCall from './BluezoCall'
-import idleImage from '../assets/images/bluezo-support/v1-01-idle-white-poster.webp'
-import idleVideo from '../assets/images/bluezo-support/v1-01-idle-white-loop.mp4'
-import workingImage from '../assets/images/bluezo-support/v1-02-working-typing-white-poster.webp'
-import workingVideo from '../assets/images/bluezo-support/v1-02-working-typing-active-loop.mp4'
-import thinkingImage from '../assets/images/bluezo-support/v1-03-thinking-looking-around-white-poster.webp'
-import thinkingVideo from '../assets/images/bluezo-support/v1-03-thinking-looking-around-white-loop.mp4'
-import speakingImage from '../assets/images/bluezo-support/v1-04-speaking-waving-white-poster.webp'
-import speakingVideo from '../assets/images/bluezo-support/v1-04-speaking-waving-white-loop.mp4'
-import yawningImage from '../assets/images/bluezo-support/v1-05-yawning-white-poster.webp'
-import yawningVideo from '../assets/images/bluezo-support/v1-05-yawning-white-loop.mp4'
-import turningImage from '../assets/images/bluezo-support/v1-06-turning-around-white-poster.webp'
-import turningVideo from '../assets/images/bluezo-support/v1-06-turning-around-white-loop.mp4'
-import listeningImage from '../assets/images/bluezo-support/v1-07-half-eyes-listening-white-poster.webp'
-import listeningVideo from '../assets/images/bluezo-support/v1-07-half-eyes-listening-white-loop.mp4'
-import generatingImage from '../assets/images/bluezo-support/v1-08-camera-motion-white-poster.webp'
-import generatingVideo from '../assets/images/bluezo-support/v1-08-camera-motion-white-loop.mp4'
+import idleImage from '../assets/images/bluezo-support/v2-01-idle-white-poster.webp'
+import idleVideo from '../assets/images/bluezo-support/v2-01-idle-white-loop.mp4'
+import workingImage from '../assets/images/bluezo-support/v2-02-working-typing-white-poster.webp'
+import workingVideo from '../assets/images/bluezo-support/v2-02-working-typing-active-loop.mp4'
+import thinkingImage from '../assets/images/bluezo-support/v2-03-thinking-looking-around-white-poster.webp'
+import thinkingVideo from '../assets/images/bluezo-support/v2-03-thinking-looking-around-white-loop.mp4'
+import speakingImage from '../assets/images/bluezo-support/v2-04-speaking-waving-white-poster.webp'
+import speakingVideo from '../assets/images/bluezo-support/v2-04-speaking-waving-white-loop.mp4'
+import yawningImage from '../assets/images/bluezo-support/v2-05-yawning-white-poster.webp'
+import yawningVideo from '../assets/images/bluezo-support/v2-05-yawning-white-loop.mp4'
+import turningImage from '../assets/images/bluezo-support/v2-06-turning-around-white-poster.webp'
+import turningVideo from '../assets/images/bluezo-support/v2-06-turning-around-white-loop.mp4'
+import listeningImage from '../assets/images/bluezo-support/v2-07-half-eyes-listening-white-poster.webp'
+import listeningVideo from '../assets/images/bluezo-support/v2-07-half-eyes-listening-white-loop.mp4'
+import generatingImage from '../assets/images/bluezo-support/v2-08-camera-motion-white-poster.webp'
+import generatingVideo from '../assets/images/bluezo-support/v2-08-camera-motion-white-loop.mp4'
 import './BluezoChat.css'
 
 type ChatCard = 'contact' | 'hire' | 'payment'
@@ -61,7 +61,7 @@ const posePoster: Record<string, string> = {
   [listeningVideo]: listeningImage, [generatingVideo]: generatingImage,
 }
 
-function Character({ state, wave = false }: { state: 'idle' | 'listening' | 'thinking' | 'talking' | 'generating'; wave?: boolean }) {
+function Character({ state, wave = false, stableWaving = false }: { state: 'idle' | 'listening' | 'thinking' | 'talking' | 'generating'; wave?: boolean; stableWaving?: boolean }) {
   const frameRef = useRef<HTMLSpanElement>(null)
   const [pose, setPose] = useState(idleVideo)
   const [readyPose, setReadyPose] = useState<string | null>(null)
@@ -69,6 +69,7 @@ function Character({ state, wave = false }: { state: 'idle' | 'listening' | 'thi
     const timers: number[] = []
     const later = (callback: () => void, delay: number) => { const timer = window.setTimeout(callback, delay); timers.push(timer); return timer }
     const clean = () => timers.forEach(window.clearTimeout)
+    if (stableWaving) { setPose(speakingVideo); return clean }
     if (wave && state === 'idle') { setPose(speakingVideo); later(() => setPose(idleVideo), 2000); return clean }
     if (state === 'listening') { setPose(listeningVideo); return }
     if (state === 'thinking') { setPose(workingVideo); return }
@@ -83,7 +84,7 @@ function Character({ state, wave = false }: { state: 'idle' | 'listening' | 'thi
       step += 1
     }, 5000)
     return () => { clean(); window.clearInterval(interval) }
-  }, [state, wave])
+  }, [state, wave, stableWaving])
   useEffect(() => {
     setReadyPose(null)
     frameRef.current?.querySelectorAll('video').forEach(video => {
@@ -462,6 +463,6 @@ export default function BluezoChat() {
       {recording ? <div className="bluezo-chat-composer bluezo-chat-recording"><button type="button" onClick={() => finishRecording('delete')} aria-label="Delete voice note"><Icon kind="trash" /></button><span className="bluezo-recording-time">{Math.floor(recordingSeconds / 60)}:{String(recordingSeconds % 60).padStart(2, '0')}</span><canvas ref={waveform} className="bluezo-recording-waveform" aria-label="Live microphone waveform" /><button type="button" onClick={() => finishRecording('stop')} aria-label="Stop recording and transcribe" className="bluezo-recording-stop"><span /></button><button type="button" onClick={() => finishRecording('send')} aria-label="Send voice note for transcription" className="bluezo-recording-send"><Icon kind="send" /></button></div> : <form className="bluezo-chat-composer" onSubmit={send}><label className="sr-only" htmlFor="bluezo-chat-message">Message Bluezo Support</label><input id="bluezo-chat-message" value={draft} onChange={e => onDraftChange(e.target.value)} placeholder="Message" maxLength={5000} /><button type="button" className="bluezo-chat-mic" onClick={toggleRecording} disabled={pending || transcribing || replyTyping || micRequesting} aria-label="Record voice note"><Icon kind="mic" /></button><button type="submit" disabled={pending || transcribing || replyTyping || !draft.trim()} aria-label="Send chat message"><Icon kind="send" /></button></form>}
     </section>}
     {!open && !callOpen && hint && <span className="bluezo-chat-hint">Click me</span>}
-    {!open && !callOpen && <button type="button" className="bluezo-chat-opener" draggable={false} onDragStart={event => event.preventDefault()} onClick={openChat} aria-label="Open Bluezo AI" aria-expanded={false}><Character state="idle" wave={wave} /><span className="bluezo-chat-name">Bluezo AI</span></button>}
+    {!open && !callOpen && <button type="button" className="bluezo-chat-opener" draggable={false} onDragStart={event => event.preventDefault()} onClick={openChat} aria-label="Open Bluezo AI" aria-expanded={false}><Character state="idle" stableWaving /><span className="bluezo-chat-name">Bluezo AI</span></button>}
   </div>
 }
