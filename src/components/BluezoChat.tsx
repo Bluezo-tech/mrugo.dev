@@ -76,12 +76,12 @@ function Character({ state, wave = false }: { state: 'idle' | 'listening' | 'thi
     if (state === 'generating') { setPose(generatingVideo); return }
     setPose(idleVideo)
     // Keep the idle avatar visibly alive even when there is no visitor input.
-    const idleSequence = [idleVideo, thinkingVideo, idleVideo, yawningVideo, idleVideo]
+    const idleSequence = [thinkingVideo, idleVideo, yawningVideo, idleVideo]
     let step = 0
     const interval = window.setInterval(() => {
       setPose(idleSequence[step % idleSequence.length])
       step += 1
-    }, 5000)
+    }, 8000)
     return () => { clean(); window.clearInterval(interval) }
   }, [state, wave])
   useEffect(() => {
@@ -89,10 +89,11 @@ function Character({ state, wave = false }: { state: 'idle' | 'listening' | 'thi
     frameRef.current?.querySelectorAll('video').forEach(video => {
       if (video.dataset.pose === pose) {
         video.currentTime = 0
+        video.playbackRate = state === 'idle' ? 0.72 : 1
         void video.play().catch(() => {})
       } else video.pause()
     })
-  }, [pose])
+  }, [pose, state])
   return <span ref={frameRef} className={`bz-character-frame bz-${state}${wave ? ' bz-wave' : ''}`}>
     <img className="bz-pose-poster" src={posePoster[pose]} alt="" aria-hidden="true" />
     {Object.keys(posePoster).map(src => <video key={src} data-pose={src} className={`bz-pose-clip${pose === src && readyPose === src ? ' is-active' : ''}`} src={src} poster={posePoster[src]} loop muted playsInline preload="auto" aria-hidden="true" onTimeUpdate={event => { if (src === pose && event.currentTarget.currentTime > 0) setReadyPose(src) }} />)}
