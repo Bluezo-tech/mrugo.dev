@@ -44,7 +44,16 @@ Read-only Cloudflare inspection found an active `mrugo.dev` Pages custom domain 
 
 ## Recommended improvements
 
-### 4. Choose and activate retention periods
+### 4. Review domain email and TLS policy
+
+1. **Open:** Cloudflare Dashboard → **mrugo.dev → DNS → Records** and **SSL/TLS → Overview**. The current apex CNAME is proxied to `mrugo.pages.dev`; the custom domain is active with SSL enabled. Zone encryption mode is **Full**. There are no visible MX, SPF, DKIM, or DMARC records.
+2. **Decide/configure:** confirm whether any `@mrugo.dev` address should receive or send mail. If none should send, publish a restrictive SPF record and DMARC policy after checking all authorized services; if mail is used, add the correct MX and provider DKIM records. Review whether Full (strict) is appropriate for every actual origin before changing TLS mode. Do not add speculative mail records or switch TLS blindly.
+3. **Credentials/storage:** no secret is needed for read-only review; DNS/TLS changes require the existing Cloudflare admin session. Do not publish private mail credentials in DNS.
+4. **Cost:** standard DNS records and basic TLS configuration are available on the current free Cloudflare plan; no upgrade was observed as necessary.
+5. **Tests unlocked:** domain spoofing checks, inbound mail reachability if intended, and verified origin certificate enforcement.
+6. **Verification:** query public TXT/MX records, send only controlled test mail if mail is intended, and confirm HTTPS routes remain healthy after any reviewed TLS change.
+
+### 5. Choose and activate retention periods
 
 1. **Open:** Supabase Dashboard → **SQL Editor** in the isolated project first; review the public privacy policy with the data owner.
 2. **Configure:** `portfolio_retention_policy` contains disabled draft periods for inquiries, chat messages, and attempt logs. Set approved `keep_days`, then enable only approved categories. Schedule `portfolio_delete_expired_data()` through a restricted server job or Supabase Cron after a dry-run count and backup. For a verified individual deletion request, identify the exact inquiry UUID or chat session UUID, export only the records needed for the request log, and run a reviewed `DELETE ... WHERE id = '<confirmed-inquiry-uuid>'` on `portfolio_inquiries` or `DELETE ... WHERE session_id = '<confirmed-session-uuid>'` on `portfolio_chat_messages` in a transaction. Check affected-row counts before committing. Keep payment orders/receipts under the applicable accounting policy; the retention function does not touch them.
@@ -53,7 +62,7 @@ Read-only Cloudflare inspection found an active `mrugo.dev` Pages custom domain 
 5. **Tests unlocked:** Retention expiry, manual data-request/deletion handling, backup/restore behavior.
 6. **Verification:** compare counts before/after in an isolated database, confirm only enabled categories are removed, and record job logs. A manual restricted SQL run is a free alternative to scheduled Cron.
 
-### 5. Verify notifications and proxy identity
+### 6. Verify notifications and proxy identity
 
 1. **Open:** a controlled test inbox; Telegram bot/chat test destination; Supabase **Edge Function Logs** and gateway request logs.
 2. **Configure:** send one synthetic inquiry and one scheduled report in isolation. For a report marked `delivery_unknown`, inspect Telegram before any manual resend; the function intentionally does not retry uncertain sends. Verify whether the Supabase gateway appends the real peer to `X-Forwarded-For`; record behavior for direct calls with forged first and last values. If it does not, add a trusted gateway rate-limit control before relying on the application-level IP bucket.
@@ -64,7 +73,7 @@ Read-only Cloudflare inspection found an active `mrugo.dev` Pages custom domain 
 
 ## Optional enhancements
 
-### 6. Broader traffic and browser testing
+### 7. Broader traffic and browser testing
 
 1. **Open:** staging browser developer tools and a staging-only WAF/observability dashboard.
 2. **Configure:** run browser journeys for CMS, payment return, media, and published content under the new CSP; identify the production `VITE_BLUEZO_CHAT_WEBHOOK_URL` origin without exposing its full path/token, then narrow `connect-src` from broad HTTPS to the verified host list. Add route-specific gateway limits if traffic warrants. Inspect WAF challenge behavior before enabling it for visitors.
