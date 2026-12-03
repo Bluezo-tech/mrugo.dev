@@ -14,7 +14,8 @@ const anonymous = client(anonKey)
 const password = randomBytes(24).toString('base64url') + 'aA1!'
 const accounts = [
   { email: `security-user-${randomUUID()}@example.invalid`, label: 'ordinary' },
-  { email: 'ugodesktop@gmail.com', label: 'legacy-admin' },
+  { email: 'bluezotech@gmail.com', label: 'approved-admin' },
+  { email: 'ugodesktop@gmail.com', label: 'retired-admin' },
 ]
 const ids = []
 const checks = []
@@ -40,9 +41,13 @@ let ordinary, admin
 try {
   ordinary = await signedAccount(accounts[0])
   admin = await signedAccount(accounts[1])
+  const retiredAdmin = await signedAccount(accounts[2])
   const { data: adminRpc, error: adminRpcError } = await admin.rpc('portfolio_is_admin')
   assert.ifError(adminRpcError)
   check('legacy admin RPC allowed', adminRpc === true)
+  const { data: retiredRpc, error: retiredRpcError } = await retiredAdmin.rpc('portfolio_is_admin')
+  assert.ifError(retiredRpcError)
+  check('retired email denied by admin RPC', retiredRpc === false)
   const { data: userRpc, error: userRpcError } = await ordinary.rpc('portfolio_is_admin')
   assert.ifError(userRpcError)
   check('ordinary RPC denied', userRpc === false)

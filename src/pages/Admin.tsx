@@ -13,7 +13,7 @@ import { downloadInquiryPdf } from '../lib/inquiryPdf'
 import { defaultReplyTemplates, formatReply, replyEditKeys, type ReplyTemplates } from '../lib/replyTemplates'
 import './Admin.css'
 
-const adminEmails = new Set(['ugodesktop@gmail.com', 'bluezotech@gmail.com'])
+const adminEmails = new Set(['bluezotech@gmail.com'])
 // Enable only after the Supabase Magic link or OTP email template sends {{ .Token }}.
 const emailCodeEnabled = import.meta.env.VITE_ADMIN_EMAIL_CODE_ENABLED === 'true'
 const whatsappLink = (value: string | null, name: string, template: string) => {

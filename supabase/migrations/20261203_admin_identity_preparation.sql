@@ -28,7 +28,7 @@ begin
   if id_mode then
     return exists (select 1 from portfolio_private.admin_user_ids where user_id = (select auth.uid()));
   end if;
-  return pg_catalog.lower((select auth.jwt()) ->> 'email') in ('ugodesktop@gmail.com','bluezotech@gmail.com');
+  return pg_catalog.lower((select auth.jwt()) ->> 'email') = 'bluezotech@gmail.com';
 end;
 $$;
 revoke all on function public.portfolio_is_admin() from public, anon;
