@@ -65,6 +65,10 @@ The owner reopened Docker Desktop; `docker info` confirmed the Linux engine, so 
 
 ### Paystack test credential handling incident
 
+### Paystack domain and callback correction
+
+At the owner's request, both Paystack **live and test callback URLs** were changed from the legacy Vercel hostname to `https://mrugo.dev/payment/return`; each dashboard save returned success and the persisted fields were read back. The **live and test webhook URLs** remain pointed at the Supabase payments function. The return route responded HTTP 200. The existing Apple Pay association file was already served by `mrugo.dev` with bytes matching `public/.well-known/apple-developer-merchantid-domain-association`; Paystack verified `mrugo.dev` and showed “Domain verified.” The legacy `mrugodev.vercel.app` Apple Pay registration was then removed, and the dashboard list contained only `mrugo.dev`. No payment or payout was initiated. The exposed **test secret still requires rotation** before sandbox testing.
+
 During a later isolated test-key handoff, an in-app browser displayed the Paystack **test secret** in a local collector URL in its activity output. The collector tab was closed and the temporary key file was deleted. The test secret must be rotated in Paystack before further sandbox use. No live key was accessed, no production payment setting was changed, and no sandbox charge was initiated in this attempt. This is an outstanding release blocker until rotation is confirmed and the new test credential is stored without URL or log exposure.
 
 The authenticated Supabase CLI confirmed the production project and five active Edge Functions, and listed secret **names only**. A schema-only production dump confirms `portfolio_is_admin` and `portfolio_claim_attempt` are absent. The migration ledger has **24 local-only versions, 20 remote-only versions, and one exact match**. A direct `db push` would be unsafe: the existing history requires explicit reconciliation before applying the two new migrations. No production schema or data was changed.
