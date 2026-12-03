@@ -44,6 +44,12 @@ Read-only Cloudflare inspection found an active `mrugo.dev` Pages custom domain 
 
 ## Recommended improvements
 
+## Newly observed mandatory sign-in gate
+
+Supabase production Auth returned HTTP 500, `Error sending magic link email`, for the approved `bluezotech@gmail.com` account. Before deployment, open **Supabase Dashboard → Authentication → Logs** and find the corresponding OTP request, then inspect **Authentication → SMTP Settings** and the configured sender/provider status. Repair delivery in the dashboard and request a fresh one-time code from `https://mrugo.dev/admin`; verify that the code arrives in the approved inbox and that sign-in succeeds. Store any SMTP credential only in Supabase's secret settings; do not send it in chat or commit it. A working provider may be available on a free tier, but provider limits and any subscription cost depend on the chosen service. Local Mailpit is a free test alternative for application behavior, but cannot prove production email delivery. This gate also blocks the final production administrator session and UUID-mode verification.
+
+The production voice assistant previously referenced an optional webhook that could rely on local Docker/n8n. The reviewed source now uses hosted Supabase `bluezo-chat` in production. After deployment, close Docker and verify both text chat and voice support with synthetic questions in a browser. No production Docker service should be required for these responses.
+
 ### 4. Review domain email and TLS policy
 
 1. **Open:** Cloudflare Dashboard → **mrugo.dev → DNS → Records** and **SSL/TLS → Overview**. The current apex CNAME is proxied to `mrugo.pages.dev`; the custom domain is active with SSL enabled. Zone encryption mode is **Full**. There are no visible MX, SPF, DKIM, or DMARC records.
