@@ -10,6 +10,8 @@ Docker Desktop was reopened and `docker info` confirmed the engine. The local Su
 
 ### 1. Enable Paystack **test mode** for the isolated runtime
 
+The Paystack dashboard currently opens at sign-in. Complete the browser handoff to authenticate, then return control; no test secret was found in the local environment and no Paystack connector is available. Do not paste the key into chat.
+
 1. **Open:** [Paystack Dashboard](https://dashboard.paystack.com/) → select **Test Mode** → **Settings → API Keys & Webhooks**. [Paystack test mode](https://support.paystack.com/en/articles/2129922) uses no real money.
 2. **Configure:** Use the **test secret key** as `PAYSTACK_SECRET_KEY` in the isolated Edge Function secret store. Configure the **test webhook URL** to the isolated `payments/webhook` endpoint. If Paystack provides a webhook signing secret for that test URL, store it as `PAYSTACK_WEBHOOK_SECRET`; the handler also supports Paystack's legacy raw-body signature with the test secret. The URL must be HTTPS and publicly reachable for an actual Paystack webhook; a temporary tunnel to the local stack or a hosted test project works.
 3. **Credentials/storage:** Use [Supabase Dashboard → Edge Functions → Secrets](https://supabase.com/docs/guides/functions/secrets), or `supabase secrets set --env-file <ignored-test-file> --remote=<TEST_PROJECT_REF>` for a hosted test project. Use a local ignored file for local `functions serve`. Do not type keys into shell arguments, commit them, or paste them into chat. The browser does not need a Paystack secret key.
@@ -18,6 +20,8 @@ Docker Desktop was reopened and `docker info` confirmed the engine. The local Su
 6. **Verification:** Confirm orders/receipts only in the test database, the `test_mode` flag, one receipt per reference, and Paystack's test-mode webhook delivery record and HTTP response. Never use a live card or real financial transaction.
 
 ### 2. Confirm admin identities before switching to immutable IDs
+
+Read-only production Auth shows both legacy allowlisted emails have confirmed accounts that have signed in. Confirm whether **both** are intended to remain administrators before any UUID is added or the mode flag changes. The UUIDs can be re-read through restricted Supabase access; they need not be copied into chat or Git.
 
 1. **Open:** isolated Supabase Studio → **Authentication → Users**. For production later, open the production project's same page in read-only mode first.
 2. **Record:** the UUID `id` of each legitimate administrator and the associated confirmed email. Verify both users can sign in and that an ordinary test user cannot. Keep UUIDs in the restricted release record; they are identifiers, not authentication secrets.
