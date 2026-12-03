@@ -305,9 +305,15 @@ export default function BluezoCall({ onEnd }: Props) {
     setStatus('thinking')
     scheduleThinkingCue()
     try {
-      const url = import.meta.env.VITE_BLUEZO_CHAT_WEBHOOK_URL
+      const hostedUrl = import.meta.env.VITE_SUPABASE_URL ? `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/bluezo-chat` : ''
+      const url = import.meta.env.DEV ? (import.meta.env.VITE_BLUEZO_CHAT_WEBHOOK_URL || hostedUrl) : hostedUrl
       if (!url) throw new Error('The assistant is not connected.')
-      const response = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: text, sessionId: callSessionId.current, history: history.current.slice(-6) }), signal: AbortSignal.timeout(65000) })
+      const headers: Record<string, string> = { 'Content-Type': 'application/json' }
+      if (import.meta.env.VITE_SUPABASE_URL && url.startsWith(import.meta.env.VITE_SUPABASE_URL) && import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY) {
+        headers.apikey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY
+        headers.Authorization = `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`
+      }
+      const response = await fetch(url, { method: 'POST', headers, body: JSON.stringify({ message: text, sessionId: callSessionId.current, history: history.current.slice(-6) }), signal: AbortSignal.timeout(65000) })
       if (!response.ok) throw new Error(`Assistant HTTP ${response.status}`)
       const data: unknown = await response.json()
       if (!data || typeof data !== 'object' || !('reply' in data) || typeof data.reply !== 'string') throw new Error('Assistant returned no reply')

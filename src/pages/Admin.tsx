@@ -136,7 +136,7 @@ export default function Admin() {
 
   const verifyCode = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    if (!supabase || !/^\d{8}$/.test(code)) return
+    if (!supabase || !/^\d{6,8}$/.test(code)) return
     setBusy(true)
     setNotice('')
     const { error } = await supabase.auth.verifyOtp({ email: email.trim().toLowerCase(), token: code, type: 'email' })
@@ -203,8 +203,8 @@ export default function Admin() {
       </form> : <form className="admin-panel admin-login" onSubmit={verifyCode}>
         <div className="admin-login-mark" aria-hidden="true">U</div>
         <h2>Enter your code</h2><p>We sent a sign-in code to {email.trim().toLowerCase()}.</p>
-        <label>Sign-in code<input type="text" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{8}" maxLength={8} value={code} onChange={(event) => setCode(event.target.value.replace(/\D/g, '').slice(0, 8))} required placeholder="8-digit code" /></label>
-        <button type="submit" disabled={busy || code.length !== 8}>{busy ? 'Checking code…' : 'Sign in'}</button>
+        <label>Sign-in code<input type="text" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6,8}" maxLength={8} value={code} onChange={(event) => setCode(event.target.value.replace(/\D/g, '').slice(0, 8))} required placeholder="Code from email" /></label>
+        <button type="submit" disabled={busy || !/^\d{6,8}$/.test(code)}>{busy ? 'Checking code…' : 'Sign in'}</button>
         <button type="button" className="admin-login-back" onClick={() => { setCodeSent(false); setCode(''); setNotice('') }}>Use another email</button>
       </form>)}
       {notice && <p className="admin-notice" role="status">{notice}</p>}
