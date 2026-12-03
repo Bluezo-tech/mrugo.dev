@@ -63,6 +63,10 @@ The owner reopened Docker Desktop; `docker info` confirmed the Linux engine, so 
 
 ### Release attempt after renewed deployment instruction
 
+### Paystack test credential handling incident
+
+During a later isolated test-key handoff, an in-app browser displayed the Paystack **test secret** in a local collector URL in its activity output. The collector tab was closed and the temporary key file was deleted. The test secret must be rotated in Paystack before further sandbox use. No live key was accessed, no production payment setting was changed, and no sandbox charge was initiated in this attempt. This is an outstanding release blocker until rotation is confirmed and the new test credential is stored without URL or log exposure.
+
 The authenticated Supabase CLI confirmed the production project and five active Edge Functions, and listed secret **names only**. A schema-only production dump confirms `portfolio_is_admin` and `portfolio_claim_attempt` are absent. The migration ledger has **24 local-only versions, 20 remote-only versions, and one exact match**. A direct `db push` would be unsafe: the existing history requires explicit reconciliation before applying the two new migrations. No production schema or data was changed.
 
 The CLI-independent build passes, all 26 isolated Node tests pass, and `npm audit` reports zero vulnerabilities. The Paystack test credential from the earlier approved run was securely removed. This chat's background browser connection reported unavailable even though a signed-in dashboard tab was visible in the user's app. At the user's request, visible-window control was stopped; no credential was read and no Paystack setting was changed in this release attempt. A securely stored test credential or restored agent browser connection is needed to finish the sandbox gate. Production Auth email delivery still returned HTTP 500 in the last controlled OTP request. **No Git push, production migration, function deployment, or Pages upload occurred.**
