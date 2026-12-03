@@ -66,7 +66,10 @@ export default function Admin() {
     const load = async () => {
       const { data: userResult, error: userError } = await client.auth.getUser()
       if (!active) return
-      if (userError || !adminEmails.has(userResult.user?.email?.toLowerCase() ?? '')) {
+      const { data: isAdmin, error: adminError } = userError || !userResult.user
+        ? { data: false, error: userError }
+        : await client.rpc('portfolio_is_admin')
+      if (userError || adminError || isAdmin !== true) {
         setAuthorized(false)
         setNotice('This account does not have Portfolio CMS access yet.')
         return

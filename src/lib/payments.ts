@@ -32,7 +32,10 @@ async function paymentRequest<T>(action: string, body: object): Promise<T> {
 
 export async function startPayment(input: StartPayment) {
   const result = await paymentRequest<{ reference: string; access: string; checkout_url: string }>('initialize', input)
-  if (!result.reference || !result.access || !result.checkout_url?.startsWith('https://checkout.paystack.com/')) throw new Error('Could not start checkout.')
+  let checkoutIsTrusted = false
+  try { const url = new URL(result.checkout_url); checkoutIsTrusted = url.protocol === 'https:' && url.hostname === 'checkout.paystack.com' && !url.username && !url.password }
+  catch { /* reject malformed checkout URL */ }
+  if (!result.reference || !result.access || !checkoutIsTrusted) throw new Error('Could not start checkout.')
   sessionStorage.setItem(`payment:${result.reference}`, result.access)
   window.location.assign(result.checkout_url)
 }

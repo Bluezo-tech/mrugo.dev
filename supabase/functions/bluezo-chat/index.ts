@@ -1,5 +1,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.119.0'
 import { siteKnowledge } from './knowledge.ts'
+import { readLimitedText, RequestBodyTooLarge } from '../_shared/requestBody.ts'
+import { visitorIdentity } from '../_shared/visitorIdentity.ts'
 
 const instructions = `You are Bluezo Support, the AI assistant on Mr Ugo's portfolio. Answer questions about his documented work, experience, services, projects and this website from the site knowledge. Never invent personal or business facts, prices, timelines, refund policies or payment results. Be direct, positive, and confident about capabilities supported by the portfolio. Lead with a plain answer, not a preamble about what the portfolio says. To "Is he really good?", answer in this style: "Yes, he's good at building practical web applications. His work across web development, technical support, and Bluezo Tech shows hands-on experience." Tailor the evidence to the actual question; do not repeat that example mechanically. To "Can he build me a website or web app?", answer "Yes, he can" when the documented skills and services support it, then briefly explain and direct an interested client to Contact or Hire Me. If asked for a numerical rating or percentage of Ugo's work or skills, give a direct subjective score after a brief evidence-based explanation, for example "Based on the work shown here, I'd rate his practical web development experience around 8 out of 10." Make clear it is your impression from the portfolio, not an independently measured rating; do not claim to have personally worked with him or reviewed unavailable projects. Do not dodge with "the portfolio does not provide a rating", "I cannot vouch for him", merely list roles, or start with "Mr Ugo's portfolio documents...". Confidence is not a guarantee: distinguish demonstrated work from proposed work, and do not promise a specific result, price, or deadline without evidence. For other opinions, make a reasonable inference from documented work and say what supports it. Answer general questions briefly when asked, but keep the portfolio as your focus. Use recent conversation only to understand follow-up questions, never as evidence about Ugo. Answer simply and naturally, without repeatedly introducing yourself. Never claim a form was sent unless the website confirms it. Do not ask for payment card details, passwords or codes. Do not print route paths in replies. Return JSON with a nonempty reply and optional action (navigate, contact, hire, payment). Only offer an action when the visitor requests it. For navigate, include a valid page path.
 
@@ -36,7 +38,7 @@ function database() {
 }
 
 async function visitorHash(request: Request) {
-  const ip = request.headers.get('cf-connecting-ip') || request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown'
+  const ip = visitorIdentity(request, 'unknown')
   const salt = Deno.env.get('GEMINI_API_KEY') || 'bluezo'
   const bytes = new TextEncoder().encode(`${salt}:${ip}`)
   const digest = await crypto.subtle.digest('SHA-256', bytes)
@@ -71,19 +73,17 @@ Deno.serve(async request => {
   if (!db || !key) return json(503, { error: 'Chat is not configured' }, origin)
   let body: Record<string, unknown>
   try {
-    const raw = await request.text()
-    if (raw.length > 16000) return json(413, { error: 'Request too large' }, origin)
+    const raw = await readLimitedText(request, 16000)
     body = JSON.parse(raw)
-  } catch { return json(400, { error: 'Invalid request' }, origin) }
+  } catch (error) { return json(error instanceof RequestBodyTooLarge ? 413 : 400, { error: error instanceof RequestBodyTooLarge ? 'Request too large' : 'Invalid request' }, origin) }
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return json(400, { error: 'Invalid request' }, origin)
   const message = typeof body.message === 'string' ? body.message.trim() : ''
   const sessionId = typeof body.sessionId === 'string' ? body.sessionId : ''
   if (!message || message.length > 5000 || !/^[0-9a-f]{8}-[0-9a-f-]{27,36}$/i.test(sessionId)) return json(400, { error: 'Invalid message' }, origin)
   const hash = await visitorHash(request)
-  const since = new Date(Date.now() - 60 * 60 * 1000).toISOString()
-  const { count, error: rateError } = await db.from('portfolio_chat_attempts').select('id', { count: 'exact', head: true }).eq('visitor_hash', hash).gte('created_at', since)
-  if (rateError) return json(503, { error: 'Chat is temporarily unavailable' }, origin)
-  if ((count ?? 0) >= 60) return json(429, { error: 'Please try again later' }, origin)
-  await db.from('portfolio_chat_attempts').insert({ visitor_hash: hash })
+  const { data: allowed, error: attemptError } = await db.rpc('portfolio_claim_attempt', { p_kind: 'chat', p_hash: hash })
+  if (attemptError || typeof allowed !== 'boolean') return json(503, { error: 'Chat is temporarily unavailable' }, origin)
+  if (!allowed) return json(429, { error: 'Please try again later' }, origin)
   const history = Array.isArray(body.history) ? body.history.slice(-6).filter((item): item is { role: string; text: string } => Boolean(item) && typeof item === 'object' && ['visitor', 'assistant'].includes(item.role) && typeof item.text === 'string').map(item => ({ role: item.role === 'visitor' ? 'user' : 'model', parts: [{ text: item.text.slice(0, 1000) }] })) : []
   const model = Deno.env.get('GEMINI_MODEL') || 'gemini-3.5-flash-lite'
   let answer: Reply

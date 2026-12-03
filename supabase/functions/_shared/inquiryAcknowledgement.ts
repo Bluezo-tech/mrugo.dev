@@ -1,4 +1,4 @@
-import nodemailer from 'npm:nodemailer@7.0.10'
+import nodemailer from 'npm:nodemailer@10.6.2'
 
 export async function acknowledgeInquiry(name: string, email: string, inquiryId: string) {
   const password = Deno.env.get('GMAIL_APP_PASSWORD')

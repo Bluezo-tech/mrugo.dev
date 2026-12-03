@@ -92,7 +92,6 @@ export default defineConfig(({ mode }) => {
   return {
   plugins: [react(), localVoiceTranscription(), publicSiteMetadata(siteUrl, indexable)],
   server: {
-    allowedHosts: true,
     proxy: {
       '/api/bluezo-chat': {
         target: 'http://127.0.0.1:5678',

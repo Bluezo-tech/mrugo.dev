@@ -79,6 +79,8 @@ async function sendTelegram(text: string) {
     signal: AbortSignal.timeout(20000),
   })
   if (!response.ok) throw new Error(`Telegram HTTP ${response.status}`)
+  const result = await response.json() as { ok?: boolean }
+  if (result.ok !== true) throw new Error('Telegram rejected the report')
 }
 
 Deno.serve(async request => {
@@ -87,18 +89,25 @@ Deno.serve(async request => {
   const db = database()
   if (!db) return json(503, { error: 'Database is not configured' })
   const { start, end, reportDate } = previousLagosDay()
-  const { data: existing, error: lookupError } = await db.from('portfolio_daily_visitor_reports')
-    .select('report_date').eq('report_date', reportDate).maybeSingle()
-  if (lookupError) return json(503, { error: 'Report lookup failed' })
-  if (existing) return json(200, { status: 'already_sent', reportDate })
   try {
     const { visits, pageViews } = await analytics(start, end)
+    const { error: claimError } = await db.from('portfolio_daily_visitor_reports')
+      .insert({ report_date: reportDate, visits, page_views: pageViews, delivery_state: 'claimed', sent_at: null })
+    if (claimError) {
+      if (claimError.code === '23505') return json(200, { status: 'already_claimed', reportDate })
+      throw new Error('Report claim failed')
+    }
     const label = new Intl.DateTimeFormat('en-GB', {
       timeZone: 'Africa/Lagos', day: 'numeric', month: 'long', year: 'numeric',
     }).format(new Date(start))
-    await sendTelegram(`Mr Ugo portfolio — daily visitors\n${label}\nVisits: ${visits}\nPage views: ${pageViews}\n\nThese are estimated site visits, not a count of individual people. Open Cloudflare Web Analytics for details.`)
+    try {
+      await sendTelegram(`Mr Ugo portfolio — daily visitors\n${label}\nVisits: ${visits}\nPage views: ${pageViews}\n\nThese are estimated site visits, not a count of individual people. Open Cloudflare Web Analytics for details.`)
+    } catch (error) {
+      await db.from('portfolio_daily_visitor_reports').update({ delivery_state: 'delivery_unknown' }).eq('report_date', reportDate)
+      throw error
+    }
     const { error: saveError } = await db.from('portfolio_daily_visitor_reports')
-      .insert({ report_date: reportDate, visits, page_views: pageViews })
+      .update({ delivery_state: 'sent', sent_at: new Date().toISOString() }).eq('report_date', reportDate)
     if (saveError) throw new Error('Report delivery was not recorded')
     return json(200, { status: 'sent', reportDate, visits, pageViews })
   } catch (error) {

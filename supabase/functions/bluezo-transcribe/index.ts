@@ -1,3 +1,7 @@
+import { createClient } from 'npm:@supabase/supabase-js@2.119.0'
+import { readLimitedBytes, RequestBodyTooLarge } from '../_shared/requestBody.ts'
+import { visitorIdentity } from '../_shared/visitorIdentity.ts'
+
 function originAllowed(origin: string | null) {
   if (!origin) return true
   try {
@@ -27,8 +31,21 @@ Deno.serve(async request => {
   if (!key) return json(503, { error: 'Transcription is not configured' }, origin)
   const contentType = (request.headers.get('content-type') || '').split(';')[0]
   if (!['audio/webm', 'audio/ogg', 'audio/wav', 'audio/mpeg', 'audio/mp4'].includes(contentType)) return json(415, { error: 'Unsupported recording format' }, origin)
-  const audio = await request.arrayBuffer()
-  if (!audio.byteLength || audio.byteLength > 10 * 1024 * 1024) return json(413, { error: 'Voice note is empty or too large' }, origin)
+  let audio: Uint8Array<ArrayBuffer>
+  try { audio = await readLimitedBytes(request, 10 * 1024 * 1024) }
+  catch (error) { return json(error instanceof RequestBodyTooLarge ? 413 : 400, { error: 'Voice note is empty or too large' }, origin) }
+  if (!audio.byteLength) return json(400, { error: 'Voice note is empty' }, origin)
+  const url = Deno.env.get('SUPABASE_URL')
+  const keys = JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS') ?? '{}')
+  const secret = keys.default || Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
+  if (!url || !secret) return json(503, { error: 'Transcription is temporarily unavailable' }, origin)
+  const db = createClient(url, secret, { auth: { persistSession: false } })
+  const identity = visitorIdentity(request, 'unknown')
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${key}:${identity}`))
+  const visitorHash = [...new Uint8Array(digest)].map(value => value.toString(16).padStart(2, '0')).join('')
+  const { data: allowed, error: attemptError } = await db.rpc('portfolio_claim_attempt', { p_kind: 'transcribe', p_hash: visitorHash })
+  if (attemptError || typeof allowed !== 'boolean') return json(503, { error: 'Transcription is temporarily unavailable' }, origin)
+  if (!allowed) return json(429, { error: 'Please try again later' }, origin)
   const extension = contentType === 'audio/mpeg' ? 'mp3' : contentType === 'audio/wav' ? 'wav' : contentType === 'audio/ogg' ? 'ogg' : contentType === 'audio/mp4' ? 'mp4' : 'webm'
   const form = new FormData()
   form.set('model', 'whisper-large-v3-turbo')

@@ -1,5 +1,9 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.119.0'
 import { notifyTelegram } from '../_shared/telegram.ts'
+import { readLimitedBytes, readLimitedText, RequestBodyTooLarge } from '../_shared/requestBody.ts'
+import { visitorIdentity } from '../_shared/visitorIdentity.ts'
+
+declare const EdgeRuntime: { waitUntil(promise: Promise<unknown>): void }
 
 const encoder = new TextEncoder()
 const hex = (bytes: ArrayBuffer) => [...new Uint8Array(bytes)].map((n) => n.toString(16).padStart(2, '0')).join('')
@@ -33,7 +37,7 @@ const paystackKey = () => Deno.env.get('PAYSTACK_SECRET_KEY') ?? ''
 let cachedUsdNgn: { rate: number; updated: number; expires: number } | null = null
 async function usdNgnRate() {
   if (cachedUsdNgn && cachedUsdNgn.expires > Date.now()) return cachedUsdNgn
-  const response = await fetch('https://open.er-api.com/v6/latest/USD')
+  const response = await fetch('https://open.er-api.com/v6/latest/USD', { signal: AbortSignal.timeout(10000) })
   if (!response.ok) throw new Error('Exchange rate unavailable')
   const data = await response.json()
   const rate = Number(data.rates?.NGN)
@@ -50,7 +54,7 @@ function validSupportAmount(amount: unknown, currency: unknown) {
     ((currency === 'USD' && amount >= 2 && amount <= 3500) || (currency === 'NGN' && amount >= 500 && amount <= 5000000))
 }
 async function verifyAtPaystack(reference: string) {
-  const response = await fetch(`https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`, { headers: { Authorization: `Bearer ${paystackKey()}` } })
+  const response = await fetch(`https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`, { headers: { Authorization: `Bearer ${paystackKey()}` }, signal: AbortSignal.timeout(15000) })
   if (!response.ok) throw new Error('Paystack verification unavailable')
   const result = await response.json()
   return result.status === true ? result.data : null
@@ -68,15 +72,16 @@ async function settle(db: ReturnType<typeof database>, reference: string) {
     return { state: 'mismatch', order }
   }
   const verifiedAt = payment.paid_at || new Date().toISOString()
-  const { error: receiptError } = await db.from('portfolio_receipts').upsert({
-    provider: 'paystack', provider_reference: reference, item_title: order.item_title,
-    buyer_email: order.buyer_email, buyer_name: order.buyer_name, amount_minor: order.amount_minor, currency: order.currency,
-    status: 'paid', verified_at: verifiedAt, test_mode: order.test_mode,
-  }, { onConflict: 'provider,provider_reference' })
-  if (receiptError) throw receiptError
-  const { data: newlyPaid, error: updateError } = await db.from('portfolio_payment_orders').update({ status: 'paid', verified_at: verifiedAt }).eq('id', order.id).eq('status', 'pending').select('id').maybeSingle()
-  if (updateError) throw updateError
-  if (newlyPaid) EdgeRuntime.waitUntil(notifyTelegram([
+  if (typeof verifiedAt !== 'string' || Number.isNaN(Date.parse(verifiedAt))) throw new Error('Invalid provider paid_at')
+  const { data: settlement, error: settlementError } = await db.rpc('portfolio_settle_verified_payment', {
+    p_reference: reference, p_amount_minor: payment.amount, p_currency: payment.currency,
+    p_buyer_email: payment.customer.email, p_verified_at: verifiedAt,
+  })
+  if (settlementError || typeof settlement !== 'string') throw settlementError || new Error('Invalid settlement response')
+  if (settlement === 'mismatch') return { state: 'mismatch', order }
+  if (settlement === 'missing') return { state: 'missing' }
+  if (settlement !== 'paid_new' && settlement !== 'paid_existing') return { state: 'pending', order }
+  if (settlement === 'paid_new') EdgeRuntime.waitUntil(notifyTelegram([
     order.kind === 'support' ? 'New support payment' : 'New purchase payment',
     `Supporter: ${order.buyer_name || 'Not provided'}`,
     `Amount: ${order.currency} ${(order.amount_minor / 100).toFixed(2)}`,
@@ -87,7 +92,7 @@ async function settle(db: ReturnType<typeof database>, reference: string) {
   ].join('\n'), 'receipt'))
   return { state: 'paid', order: { ...order, verified_at: verifiedAt } }
 }
-async function checkSignature(raw: Uint8Array, header: string | null) {
+async function checkSignature(raw: Uint8Array<ArrayBuffer>, header: string | null) {
   const signingSecret = Deno.env.get('PAYSTACK_WEBHOOK_SECRET')
   if (signingSecret && header?.includes('v1=')) {
     const parts = header.split(',').map((part) => part.trim())
@@ -115,10 +120,13 @@ Deno.serve(async (req) => {
   const path = new URL(req.url).pathname.split('/').at(-1)
   if (path === 'webhook') {
     if (req.method !== 'POST') return new Response('Method not allowed', { status: 405 })
-    const raw = new Uint8Array(await req.arrayBuffer())
-    if (raw.length > 50000 || !await checkSignature(raw, req.headers.get('paystack-signature') || req.headers.get('x-paystack-signature'))) return new Response('Unauthorized', { status: 401 })
+    let raw: Uint8Array<ArrayBuffer>
+    try { raw = await readLimitedBytes(req, 50000) }
+    catch (error) { return new Response('Request too large', { status: error instanceof RequestBodyTooLarge ? 413 : 400 }) }
+    if (!await checkSignature(raw, req.headers.get('paystack-signature') || req.headers.get('x-paystack-signature'))) return new Response('Unauthorized', { status: 401 })
     let event: { event?: string; data?: { reference?: string } }
     try { event = JSON.parse(new TextDecoder().decode(raw)) } catch { return new Response('Invalid body', { status: 400 }) }
+    if (!event || typeof event !== 'object' || Array.isArray(event)) return new Response('Invalid body', { status: 400 })
     if (event.event === 'charge.success' && typeof event.data?.reference === 'string') {
       try {
         const result = await settle(database(), event.data.reference)
@@ -134,10 +142,12 @@ Deno.serve(async (req) => {
   if (path === 'region') return respond(200, { country: visitorCountry && /^[A-Z]{2}$/.test(visitorCountry) ? visitorCountry : null }, origin)
   const db = database()
   if (!db || !paystackKey()) return respond(503, { error: 'Payments are not ready yet.' }, origin)
-  const raw = await req.text()
-  if (raw.length > 10000) return respond(413, { error: 'Request too large.' }, origin)
+  let raw: string
+  try { raw = await readLimitedText(req, 10000) }
+  catch (error) { return respond(error instanceof RequestBodyTooLarge ? 413 : 400, { error: 'Request too large.' }, origin) }
   let input: Record<string, unknown>
   try { input = JSON.parse(raw) } catch { return respond(400, { error: 'Invalid request.' }, origin) }
+  if (!input || typeof input !== 'object' || Array.isArray(input)) return respond(400, { error: 'Invalid request.' }, origin)
   if (path === 'quote') {
     if (!validSupportAmount(input.amount, 'USD')) return respond(400, { error: 'Choose a valid dollar amount.' }, origin)
     try {
@@ -174,14 +184,11 @@ Deno.serve(async (req) => {
       productId = product.id; title = product.title; amountMinor = product.price_minor; currency = product.currency
     } else return respond(400, { error: 'Invalid checkout type.' }, origin)
     if (!['NGN', 'USD'].includes(currency)) return respond(400, { error: 'This currency is unavailable.' }, origin)
-    const visitor = req.headers.get('cf-connecting-ip') || req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || email
+    const visitor = visitorIdentity(req, email)
     const visitorHash = await hash(`${paystackKey()}:${visitor}`)
-    const since = new Date(Date.now() - 60 * 60 * 1000).toISOString()
-    const { count, error: limitError } = await db.from('portfolio_payment_attempts').select('id', { count: 'exact', head: true }).eq('visitor_hash', visitorHash).gte('created_at', since)
-    if (limitError) return respond(503, { error: 'Checkout is temporarily unavailable.' }, origin)
-    if ((count ?? 0) >= 10) return respond(429, { error: 'Too many checkout attempts. Please try again later.' }, origin)
-    const { error: attemptError } = await db.from('portfolio_payment_attempts').insert({ visitor_hash: visitorHash })
-    if (attemptError) return respond(503, { error: 'Checkout is temporarily unavailable.' }, origin)
+    const { data: allowed, error: attemptError } = await db.rpc('portfolio_claim_attempt', { p_kind: 'payment', p_hash: visitorHash })
+    if (attemptError || typeof allowed !== 'boolean') return respond(503, { error: 'Checkout is temporarily unavailable.' }, origin)
+    if (!allowed) return respond(429, { error: 'Too many checkout attempts. Please try again later.' }, origin)
     // Keep the Paystack reference compact while retaining 80 bits of randomness.
     const reference = `ugo-${[...crypto.getRandomValues(new Uint8Array(10))].map((byte) => byte.toString(16).padStart(2, '0')).join('')}`
     const access = crypto.randomUUID().replaceAll('-', '') + crypto.randomUUID().replaceAll('-', '')
@@ -191,11 +198,15 @@ Deno.serve(async (req) => {
     let payment: { status?: boolean; data?: { authorization_url?: string; reference?: string }; message?: string }
     try {
       const channels = kind === 'support' ? (currency === 'NGN' ? ['card', 'bank_transfer', 'apple_pay', 'google_pay'] : ['card', 'apple_pay', 'google_pay']) : undefined
-      const res = await fetch('https://api.paystack.co/transaction/initialize', { method: 'POST', headers: { Authorization: `Bearer ${paystackKey()}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ email, amount: amountMinor, currency, channels, reference, callback_url: callback, metadata: { order_id: reference, kind } }) })
+      const res = await fetch('https://api.paystack.co/transaction/initialize', { method: 'POST', headers: { Authorization: `Bearer ${paystackKey()}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ email, amount: amountMinor, currency, channels, reference, callback_url: callback, metadata: { order_id: reference, kind } }), signal: AbortSignal.timeout(15000) })
+      if (!res.ok) throw new Error('Paystack initialization failed')
       payment = await res.json()
     } catch { return respond(503, { error: 'Payment provider is unavailable. Please try again.' }, origin) }
-    const checkoutUrl = payment.data?.authorization_url
-    if (!payment.status || payment.data?.reference !== reference || !checkoutUrl || !checkoutUrl.startsWith('https://checkout.paystack.com/')) return respond(503, { error: payment.message || 'Could not start checkout.' }, origin)
+    const checkoutUrl = payment?.data?.authorization_url
+    let checkoutIsTrusted = false
+    try { const url = new URL(checkoutUrl || ''); checkoutIsTrusted = url.protocol === 'https:' && url.hostname === 'checkout.paystack.com' && !url.username && !url.password }
+    catch { /* reject malformed provider URL */ }
+    if (!payment?.status || payment.data?.reference !== reference || !checkoutIsTrusted) return respond(503, { error: payment?.message || 'Could not start checkout.' }, origin)
     return respond(200, { reference, access, checkout_url: checkoutUrl }, origin)
   }
   if (path === 'status') {

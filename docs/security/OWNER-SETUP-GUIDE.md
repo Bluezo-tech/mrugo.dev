@@ -1,0 +1,68 @@
+# Owner setup guide — security release gates
+
+Updated 3 December 2026. Use synthetic names and mailboxes only. Keep every secret in a service secret manager or a local file **outside Git**; send the auditor the resource location and access grant, never a secret value in chat. No live Paystack key or customer export is required. Do not deploy the repository changes until you approve the reviewed release.
+
+## Completed local setup (no owner action)
+
+Docker Desktop was reopened and `docker info` confirmed the engine. The local Supabase stack applied all 25 dependency-ordered migration copies and passed 34 real Auth, PostgREST, and Storage checks using disposable ordinary/admin accounts and an anonymous session. The UUID admin flag was tested locally and reverted. The stack was stopped after a final check found CLI-published test ports on all host interfaces. Before any future run, restrict inbound access to ports 54321–54324 using a local firewall rule or verify loopback-only bindings with `docker ps --filter name=supabase_ --format '{{.Names}} {{.Ports}}'`; stop immediately if exposure cannot be constrained. The source migrations were not renamed; `scripts/prepare-isolated-supabase.ps1` makes a disposable ordered copy because direct CLI replay fails on historical filenames. No hosted Supabase project or paid subscription is required for the completed tests.
+
+## Mandatory release blockers
+
+### 1. Enable Paystack **test mode** for the isolated runtime
+
+1. **Open:** [Paystack Dashboard](https://dashboard.paystack.com/) → select **Test Mode** → **Settings → API Keys & Webhooks**. [Paystack test mode](https://support.paystack.com/en/articles/2129922) uses no real money.
+2. **Configure:** Use the **test secret key** as `PAYSTACK_SECRET_KEY` in the isolated Edge Function secret store. Configure the **test webhook URL** to the isolated `payments/webhook` endpoint. If Paystack provides a webhook signing secret for that test URL, store it as `PAYSTACK_WEBHOOK_SECRET`; the handler also supports Paystack's legacy raw-body signature with the test secret. The URL must be HTTPS and publicly reachable for an actual Paystack webhook; a temporary tunnel to the local stack or a hosted test project works.
+3. **Credentials/storage:** Use [Supabase Dashboard → Edge Functions → Secrets](https://supabase.com/docs/guides/functions/secrets), or `supabase secrets set --env-file <ignored-test-file> --remote=<TEST_PROJECT_REF>` for a hosted test project. Use a local ignored file for local `functions serve`. Do not type keys into shell arguments, commit them, or paste them into chat. The browser does not need a Paystack secret key.
+4. **Cost:** [Paystack test keys and test payment details](https://paystack.com/docs/payments/test-payments/) use no real charge or subscription upgrade. A free local tunnel may suffice; its availability and limits depend on the chosen provider. A hosted Supabase free-tier project is another option.
+5. **Tests unlocked:** Hosted checkout with synthetic buyer data; success/decline/cancel; amount, currency and email mismatch; signed/forged/replayed webhook; concurrent settlement; cross-order status/download denial; return-page recovery and signed URL expiry.
+6. **Verification:** Confirm orders/receipts only in the test database, the `test_mode` flag, one receipt per reference, and Paystack's test-mode webhook delivery record and HTTP response. Never use a live card or real financial transaction.
+
+### 2. Confirm admin identities before switching to immutable IDs
+
+1. **Open:** isolated Supabase Studio → **Authentication → Users**. For production later, open the production project's same page in read-only mode first.
+2. **Record:** the UUID `id` of each legitimate administrator and the associated confirmed email. Verify both users can sign in and that an ordinary test user cannot. Keep UUIDs in the restricted release record; they are identifiers, not authentication secrets.
+3. **Configure:** deploy `20261203_admin_identity_preparation.sql` before the updated frontend. It rewrites 31 admin policies to `portfolio_is_admin()` but defaults to the existing email allowlist. Insert the verified UUIDs into `portfolio_private.admin_user_ids`; test each account; only then set `portfolio_private.admin_auth_config.use_user_ids=true` in a reviewed transaction. Do this in the isolated runtime first. **Do not flip the flag merely because the migration exists.** Keep the login email allowlist in `src/pages/Admin.tsx` aligned with the intended admins.
+4. **Credentials/storage:** Each test user signs in with their own OTP/session. The owner need not supply anyone's password. Store any administrative database credential in the Supabase dashboard/secret manager.
+5. **Cost:** No upgrade required. Local Auth/Storage is the free alternative to an additional hosted project.
+6. **Tests unlocked:** Same-email/different-ID denial, legitimate admin continuity, email-change/link behavior, and all admin RLS/Storage checks.
+7. **Verification:** `portfolio_is_admin()` returns true for approved IDs and false for the ordinary user and an unapproved ID carrying an allowlisted email. Validate private data access with separate JWTs. Roll back the config flag to false if the legitimate admin loses access; do not change production without approval.
+
+### 3. Approve and verify deployment settings
+
+1. **Open:** Cloudflare Dashboard → **Workers & Pages → mrugo Pages project → Deployments/Settings**, **SSL/TLS**, **Security/WAF**, and **DNS**; Supabase Dashboard → **Edge Functions**, **Authentication → Providers/Security**, **Database/Backups**, and **Project Settings/Secrets**.
+2. **Configure/review:** confirm Pages builds `dist` from the reviewed commit, `public/_headers` is included, HTTPS uses Full (strict) where supported, DNS points to the intended Pages project, WAF/rate controls protect direct public endpoints, backups and restore permissions are appropriate, and test/live secrets are separate. Confirm `verify_jwt` intentionally stays off only for public payment/inquiry webhooks and on for chat/transcription as appropriate. Review email confirmation, linked identities, token lifetime, and password sign-in.
+3. **Credentials/storage:** Grant read-only dashboard access or provide sanitized settings exports. Do not export secret values. Any new secret stays in the respective dashboard secret store.
+4. **Cost:** Basic checks and repository headers need no upgrade. Supabase [leaked-password protection](https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection) is **Pro plan or above**; if password sign-in is disabled, it is not a release blocker. If password sign-in is used and Pro is unavailable, prefer passwordless login plus strong Auth settings rather than treating the paid feature as the only solution. Cloudflare feature availability varies by plan.
+5. **Tests unlocked:** Live header/TLS/config verification after approved deployment, Auth setting review, and direct endpoint abuse checks in staging.
+6. **Verification:** sample `HEAD`/GET on root and nested routes for CSP, HSTS, frame and permissions headers; inspect browser console for CSP violations; check Edge Function versions and secret names; run synthetic 413/429 and payment/inquiry smoke checks. Record date, environment and result. No deployment is authorized by this guide.
+
+## Recommended improvements
+
+### 4. Choose and activate retention periods
+
+1. **Open:** Supabase Dashboard → **SQL Editor** in the isolated project first; review the public privacy policy with the data owner.
+2. **Configure:** `portfolio_retention_policy` contains disabled draft periods for inquiries, chat messages, and attempt logs. Set approved `keep_days`, then enable only approved categories. Schedule `portfolio_delete_expired_data()` through a restricted server job or Supabase Cron after a dry-run count and backup. For a verified individual deletion request, identify the exact inquiry UUID or chat session UUID, export only the records needed for the request log, and run a reviewed `DELETE ... WHERE id = '<confirmed-inquiry-uuid>'` on `portfolio_inquiries` or `DELETE ... WHERE session_id = '<confirmed-session-uuid>'` on `portfolio_chat_messages` in a transaction. Check affected-row counts before committing. Keep payment orders/receipts under the applicable accounting policy; the retention function does not touch them.
+3. **Credentials/storage:** Use a service role in the scheduled server environment only. Never expose it to the browser or share customer rows.
+4. **Cost:** SQL function and a local scheduler need no subscription; hosted Cron availability may vary by plan.
+5. **Tests unlocked:** Retention expiry, manual data-request/deletion handling, backup/restore behavior.
+6. **Verification:** compare counts before/after in an isolated database, confirm only enabled categories are removed, and record job logs. A manual restricted SQL run is a free alternative to scheduled Cron.
+
+### 5. Verify notifications and proxy identity
+
+1. **Open:** a controlled test inbox; Telegram bot/chat test destination; Supabase **Edge Function Logs** and gateway request logs.
+2. **Configure:** send one synthetic inquiry and one scheduled report in isolation. For a report marked `delivery_unknown`, inspect Telegram before any manual resend; the function intentionally does not retry uncertain sends. Verify whether the Supabase gateway appends the real peer to `X-Forwarded-For`; record behavior for direct calls with forged first and last values. If it does not, add a trusted gateway rate-limit control before relying on the application-level IP bucket.
+3. **Credentials/storage:** SMTP app password, Telegram token and analytics token remain in server secret stores; give only test destination access or redacted logs.
+4. **Cost:** No paid service is intrinsically required; provider quotas may apply. Mock tests and local logs are free but cannot prove delivery or gateway behavior.
+5. **Tests unlocked:** SMTP/Telegram delivery, duplicate-send recovery, and trusted proxy assumption.
+6. **Verification:** exactly one expected test message, one report row with `sent`, no customer details in logs, and observed gateway headers without recording raw visitor IPs in the report.
+
+## Optional enhancements
+
+### 6. Broader traffic and browser testing
+
+1. **Open:** staging browser developer tools and a staging-only WAF/observability dashboard.
+2. **Configure:** run browser journeys for CMS, payment return, media, and published content under the new CSP; identify the production `VITE_BLUEZO_CHAT_WEBHOOK_URL` origin without exposing its full path/token, then narrow `connect-src` from broad HTTPS to the verified host list. Add route-specific gateway limits if traffic warrants. Inspect WAF challenge behavior before enabling it for visitors.
+3. **Credentials/storage:** test-only sessions and synthetic data; no production customer records.
+4. **Cost:** Local browser testing, Semgrep, Deno audit and PostgreSQL tests are free; advanced WAF/monitoring tiers may cost extra and are optional.
+5. **Tests unlocked:** CSP compatibility, distributed abuse and UX regression.
+6. **Verification:** no unexpected CSP violations, no broken checkout/admin flows, and stable staging behavior under controlled load.

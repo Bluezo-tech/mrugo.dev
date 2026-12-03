@@ -1,6 +1,10 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.119.0'
 import { notifyTelegram } from '../_shared/telegram.ts'
 import { acknowledgeInquiry } from '../_shared/inquiryAcknowledgement.ts'
+import { readLimitedText, RequestBodyTooLarge } from '../_shared/requestBody.ts'
+import { visitorIdentity } from '../_shared/visitorIdentity.ts'
+
+declare const EdgeRuntime: { waitUntil(promise: Promise<unknown>): void }
 
 const allowedReplyMethods = new Set(['Email', 'WhatsApp', 'Phone call'])
 const encoder = new TextEncoder()
@@ -64,8 +68,9 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return reply(200, { ok: true }, origin)
   if (req.method !== 'POST') return reply(405, { error: 'Method not allowed.' }, origin)
 
-  const content = await req.text()
-  if (content.length > 20000) return reply(413, { error: 'Request too large.' }, origin)
+  let content: string
+  try { content = await readLimitedText(req, 20000) }
+  catch (error) { return reply(error instanceof RequestBodyTooLarge ? 413 : 400, { error: 'Request too large.' }, origin) }
   let form: Record<string, unknown>
   try { form = JSON.parse(content) } catch { return reply(400, { error: 'Invalid request.' }, origin) }
   if (!form || typeof form !== 'object' || Array.isArray(form)) return reply(400, { error: 'Invalid request.' }, origin)
@@ -98,16 +103,12 @@ Deno.serve(async (req) => {
   if (!url || !secret) return reply(503, { error: 'The inbox is temporarily unavailable.' }, origin)
   const db = createClient(url, secret, { auth: { persistSession: false } })
 
-  const ip = req.headers.get('cf-connecting-ip') || req.headers.get('x-forwarded-for')?.split(',').at(-1)?.trim() || email
+  const ip = visitorIdentity(req, email)
   const digest = await crypto.subtle.digest('SHA-256', encoder.encode(`${secret}:${ip}`))
   const visitorHash = [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('')
-  const windowStart = new Date(Date.now() - 60 * 60 * 1000).toISOString()
-  const { count, error: countError } = await db.from('portfolio_submission_attempts')
-    .select('id', { count: 'exact', head: true }).eq('visitor_hash', visitorHash).gte('created_at', windowStart)
-  if (countError) return reply(503, { error: 'The inbox is temporarily unavailable.' }, origin)
-  if ((count ?? 0) >= 5) return reply(429, { error: 'Too many requests. Please try again later.' }, origin)
-  const { error: attemptError } = await db.from('portfolio_submission_attempts').insert({ visitor_hash: visitorHash })
-  if (attemptError) return reply(503, { error: 'The inbox is temporarily unavailable.' }, origin)
+  const { data: allowed, error: attemptError } = await db.rpc('portfolio_claim_attempt', { p_kind: 'inquiry', p_hash: visitorHash })
+  if (attemptError || typeof allowed !== 'boolean') return reply(503, { error: 'The inbox is temporarily unavailable.' }, origin)
+  if (!allowed) return reply(429, { error: 'Too many requests. Please try again later.' }, origin)
 
   const { data: saved, error } = await db.from('portfolio_inquiries').insert({
     source, name, email, subject, message, project_type: projectType || null,

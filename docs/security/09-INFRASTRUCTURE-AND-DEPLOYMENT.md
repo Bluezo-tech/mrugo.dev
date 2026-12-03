@@ -1,0 +1,11 @@
+# Infrastructure and deployment
+
+**Continuation:** Pages and Vercel now have a fuller enforced CSP in the repository, with local script hashes and an inline-style exception. The live sampled response still lacked the new headers. Docker Desktop's Linux engine pipe was absent and did not start headlessly; isolated PostgreSQL supplied SQL tests but not a full Supabase stack. See [OWNER-SETUP-GUIDE.md](OWNER-SETUP-GUIDE.md).
+
+Passive 3 Dec 2026 observation: `https://mrugo.dev/` returned HTTP 200 behind Cloudflare; DNS A records resolved to Cloudflare addresses `104.21.70.3` and `172.67.217.41`. The response already included `X-Content-Type-Options: nosniff` and `Referrer-Policy: strict-origin-when-cross-origin`; it did not show HSTS or an explicit frame-denial header in the sampled HEAD response. These observations are one point in time and do not verify all routes, TLS chains, DNSSEC, WAF, or live Cloudflare dashboard settings.
+
+The repository has `public/_headers` for Pages and `vercel.json` for Vercel. Local changes add HSTS, frame denial, a limited CSP, and Permissions Policy. No live DNS, Pages, Vercel, Supabase, or Cloudflare settings were changed. The browser app uses a public Supabase key; service/provider keys must remain in Edge Function secret stores. The local Vite dev server's unrestricted Host override was removed; it still has a local transcription proxy and should not be used as production hosting.
+
+No CI workflow was found in tracked files. Owner review should cover deployment access, environment separation, backups, WAF/rate controls, Cloudflare SSL/TLS mode, DNSSEC, email DNS records, and live response headers. The limited CSP does not restrict scripts, styles, or network destinations. A compatible full CSP remains to be designed and browser-tested; an untested restrictive policy could break payment or media flows.
+
+The connected Supabase project `Mr Ugo Portfolio CMS` was active and healthy in a read-only check. The security advisor reported [leaked-password protection disabled](https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection). Its effect depends on whether password login is enabled and used; the owner should review the Auth configuration before enabling it. No Auth settings were changed.
