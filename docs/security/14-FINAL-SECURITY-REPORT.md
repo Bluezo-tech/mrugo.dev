@@ -1,5 +1,11 @@
 # Consolidated security report — 3 December 2026
 
+## 5 December 2026 isolated Paystack follow-up
+
+The owner rotated the Paystack **test** secret in the dashboard. The new secret was copied through a loopback-only password form into a temporary local file without placing it in a URL or repository file; Paystack's test API authenticated it with HTTP 200. Docker 29.8.1 was available. The disposable Supabase stack started and applied all 25 ordered migration copies. Starting `functions serve` with the CLI's `--dns-resolver https` resolved the earlier Edge outbound DNS failure: the real Paystack test-mode `initialize` call returned a trusted hosted checkout URL, and the synthetic order's `status` call returned `pending`. A webhook-only ngrok tunnel returned HTTP 401 for an unsigned probe. No test checkout was completed and no webhook was redirected in this follow-up because the in-app Paystack dashboard session expired before the test webhook setting could be changed. The local Supabase stack, tunnel, and webhook proxy were stopped. The production test webhook setting remained unchanged, so no production webhook received this synthetic order. The temporary test credential file must be deleted after the resumed sandbox run.
+
+The release verdict remains **NOT READY**. Signed-in Paystack dashboard access is needed to redirect only the test webhook, complete the synthetic checkout, verify signed webhook settlement/replay and restore the original test URL. Production Auth SMTP still fails with Gmail 535 as last observed. No production schema, function, Pages deployment, live payment setting, or live transaction was changed in this follow-up.
+
 **Verdict: NOT READY for production promotion.** The feasible repository fixes below are complete locally. They are not deployed. Actual Paystack test-mode checkout/webhooks, production gateway behavior, and deployed infrastructure/header checks remain release gates. Full local Supabase Auth, PostgREST, Storage, RPC concurrency, Edge request, and Chromium route checks have now been run. No real payment, production mutation, customer export, or deployment occurred.
 
 ## Scope and sources
