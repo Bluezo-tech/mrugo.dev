@@ -1,4 +1,4 @@
-# Consolidated security report — 5 December 2026
+# Consolidated security report — updated 6 December 2026
 
 ## Verdict
 
@@ -19,6 +19,7 @@
 | Payment integrity | Row-locked RPC produced one paid transition and one receipt under 16 local concurrent calls. A real **test-mode** Paystack hosted checkout for synthetic ₦500 succeeded; signed webhook returned 200 through isolated HTTPS tunnel. Twelve concurrent signed replays and twelve status calls left one receipt. Amount/email tampering returned 400; cross-order access was denied. A second sandbox checkout was abandoned without a receipt. No real money moved. |
 | Deployed browser | `/`, `/admin`, `/payment/return`, robots, sitemap, and Apple Pay association returned 200 with CSP, HSTS, same-origin frame protection and nosniff headers. Bluezo Support answered a synthetic text question. After SMTP correction, the live OTP request reached code entry; a fresh browser tab then opened the authenticated CMS after the owner's sign-in. A local sandbox payment return displayed confirmed status. |
 | Build and scans | 26 isolated Node tests, production build, Deno frozen type checks and `deno audit` passed; `npm audit` found zero vulnerabilities. Semgrep community scan found zero issues. Scans do not prove absence of vulnerabilities. |
+| Production rejection checks, 6 December | An unsigned payment webhook returned 401. A synthetic oversized inquiry returned 413. HEAD requests to `/`, `/admin` and `/payment/return` returned 200 with `SAMEORIGIN`, `frame-ancestors 'self'` and HSTS. |
 | Docker | Engine 29.8.1 supported only the isolated local Supabase stack. Production text and voice code use hosted Supabase chat, so Docker Desktop need not remain open for the deployed website. A live microphone-to-response check remains open. |
 
 The build contained no long live/test payment or Supabase secret values. The rotated Paystack **test** key was held in a temporary ignored file and removed after testing. An earlier prior test key was exposed in a local collector URL, then rotated. An unsaved Notepad tab from the handoff may still contain the rotated test key; the owner should discard that tab and rotate the test key again if it remains accessible. No live key was accessed.
