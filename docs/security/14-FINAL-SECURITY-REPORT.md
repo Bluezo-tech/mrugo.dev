@@ -6,7 +6,9 @@
 
 ### Follow-up verification, 6 December
 
-- Chose private Cloudflare R2 as the off-device destination. Added `scripts/upload-backup-r2.ps1`, restricted to completed encrypted directories, with downloaded byte verification through rclone. Installed rclone 1.76.0 through winget. R2 bucket, token, live upload, schedule and recovery drill remain unverified; in-app browser access was unavailable and the owner's Chrome was not used after their instruction.
+- Cloudflare R2 activation was completed by the owner. Created `mrugo-private-backups` in Western Europe, Standard class; bucket page showed Public Access Disabled and size 0 B. Created bucket-scoped Object Read & Write account token `mrugo-backup-upload` after owner authorization. The owner confirmed saving its one-time keys in a password manager. No backup has been uploaded.
+
+- Chose private Cloudflare R2 as the off-device destination. Added `scripts/upload-backup-r2.ps1`, restricted to completed encrypted directories, with downloaded byte verification through rclone. Installed rclone 1.76.0 through winget. Bucket creation and scoped token creation were verified in the dashboard. Live upload, schedule and recovery drill remain unverified.
 
 - Owner selected owner-managed backups. Added `scripts/encrypted-backup.mjs` with streamed age encryption, encrypted Storage manifest, explicit project/TLS checks, and incomplete-run marking. Installed age 1.4.0 using verified winget package. Synthetic PostgreSQL archive encryption/decryption preserved its SHA-256. Syntax and missing-configuration fail-closed checks passed. Full exporter integration, production export, private off-device destination, credentials, compatible PostgreSQL client, scheduling, monitoring and recovery-key custody remain outstanding; no production backup or schedule was created. See the expanded owner guide. No paid service was purchased.
 
