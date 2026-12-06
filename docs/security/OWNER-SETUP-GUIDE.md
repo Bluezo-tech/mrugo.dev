@@ -1,24 +1,26 @@
-# Owner setup guide — 5 December 2026
+# Owner setup guide — 6 December 2026
 
-The Paystack sandbox, isolated Supabase role tests, production migrations, functions and Pages upload are complete. The owner corrected Gmail SMTP on 5 December; a live request reached code entry, and the owner reported sign-in on 6 December. Independent session/UUID inspection remains open because browser access was unavailable during the follow-up. Use only synthetic data for further testing. Never send live payment keys, SMTP passwords, OTPs, or customer exports in chat. Store credentials only in their service dashboard or an ignored local file.
+The Paystack sandbox, isolated Supabase role tests, production migrations, functions and Pages upload are complete. The owner corrected Gmail SMTP on 5 December and signed in on 6 December. A fresh in-app tab opened the authenticated CMS. Production UUID mode is active with the approved account as its sole administrator; database tests allowed that ID and denied an unapproved ID with the same email. Use only synthetic data for further testing. Never send live payment keys, SMTP passwords, OTPs, or customer exports in chat. Store credentials only in their service dashboard or an ignored local file.
 
 ## Mandatory release blockers
 
-### 1. Independently verify the administrator session
+None identified after the administrator cutover and same-origin preview header correction. The desktop CMS preview has not been visually retested because the in-app browser viewport showed the mobile layout. The live headers are correct; perform the recommended browser check below.
 
-1. Keep the signed-in [live admin page](https://mrugo.dev/admin) open in the in-app browser and reconnect browser access for the auditor. No new OTP request is needed if the session is still active.
-2. The auditor must observe the CMS, confirm the session's Auth ID and email from the authenticated Supabase client, and check a protected admin operation without reading customer rows. This is the remaining production session gate.
-3. If the session has expired, request one new code for `bluezotech@gmail.com`; avoid rapid repeat requests because Supabase rate-limits them. Enter the code yourself and return browser control. Never send the code in chat.
-4. SMTP username is now the full Gmail address and the owner saved a new app password. A controlled request reached the code-entry screen. No paid upgrade was needed. If delivery regresses, use Supabase Dashboard → project `dahzqrnoypdadspgarjb` → **Authentication → Logs** and **Emails → SMTP Settings**; keep any replacement credential in Supabase or a password manager.
+## Completed administrator setup
 
-### 2. Confirm immutable administrator identity
+### 1. Administrator email and session
 
-1. After successful sign-in, open Supabase Dashboard → **Authentication → Users** and locate the confirmed `bluezotech@gmail.com` user. Record its immutable Auth `id` in a restricted release record. Do not retain `ugodesktop@gmail.com` as admin.
-2. In **SQL Editor**, insert only the verified ID into `portfolio_private.admin_user_ids`. Check the existing schema and use a reviewed transaction. Verify `portfolio_is_admin()` returns true in that user's session and false for an ordinary synthetic account, including one presenting a stale matching email.
-3. Only after those checks, set `portfolio_private.admin_auth_config.use_user_ids=true` in a reviewed transaction. Recheck the legitimate CMS session and ordinary-user denial. Revert the flag to false if the legitimate administrator loses access. The current production migration leaves it false to avoid lockout.
-4. Use each account's own OTP/session. Keep service-role or database credentials in Supabase, never the browser bundle. This test depends on independent session verification above. Supabase local Auth testing was free; production cutover requires no new subscription.
+The owner saved a Gmail app password with the full Gmail SMTP username. A controlled code request succeeded and the owner signed in; the auditor opened the authenticated CMS in a fresh browser tab. No paid upgrade was needed. If delivery regresses, open [Supabase Dashboard](https://supabase.com/dashboard) → project `dahzqrnoypdadspgarjb` → **Authentication → Logs** and **Emails → SMTP Settings**. Keep any replacement credential in Supabase or a password manager; never send it in chat.
+
+### 2. Immutable administrator identity
+
+Supabase Auth had one confirmed, recently signed-in `bluezotech@gmail.com` account. Its UUID is the only row in `portfolio_private.admin_user_ids`; `portfolio_private.admin_auth_config.use_user_ids=true`. Production simulated authenticated checks returned true for that ID and false for another ID carrying the same email. A fresh browser tab opened the signed-in CMS after cutover. The old `ugodesktop@gmail.com` account is not an approved ID. Keep service-role and database credentials in Supabase, never the browser bundle. No upgrade was required.
 
 ## Recommended improvements
+
+### Desktop CMS preview
+
+Open [mrugo.dev/admin](https://mrugo.dev/admin) in a desktop-width browser, select **Pages**, and confirm the embedded site preview loads and clicking an element opens its editor. The previous deployment blocked that iframe with `DENY`/`'none'`; current deployment `60ca4b33` serves `SAMEORIGIN`/`'self'`, verified by live HEAD. No credential beyond the existing admin OTP is needed and no paid service is required. If the preview still fails, share a screenshot or browser console message, without customer data.
 
 ### Retention and deletion
 
@@ -38,4 +40,4 @@ Use a synthetic Telegram test destination and Supabase Edge Function Logs to ver
 - Run broader browser journeys under the deployed CSP, a declined **test-mode** Paystack checkout, a scoped DAST scan and backup restore drill. Use only test credentials and data. Do not change the live webhook or start a real payment. Free local scanners and a local Supabase stack can cover most of this work.
 - Review Supabase's leaked-password-protection advisor if password sign-in is enabled later. The CMS currently uses OTP. The `portfolio_is_admin()` authenticated EXECUTE advisor describes an intentional boolean RLS helper; anon EXECUTE is revoked. A paid Supabase tier may be required for leaked-password protection, but it is not required for current OTP sign-in.
 
-Cloudflare Pages `mrugo` has no Git auto-deployment. For any later release, build with `VITE_PUBLIC_SITE_URL=https://mrugo.dev`, upload reviewed `dist` to **Workers & Pages → mrugo → Create deployment → Production**, and verify root/nested headers and routes. The current reviewed deployment is `596c3087-185c-4e63-b9da-47079a53a63c`. Do not assume a Git push deploys Pages.
+Cloudflare Pages `mrugo` has no Git auto-deployment. For any later release, build with `VITE_PUBLIC_SITE_URL=https://mrugo.dev`, upload reviewed `dist` to **Workers & Pages → mrugo → Create deployment → Production**, and verify root/nested headers and routes. The current reviewed deployment is `60ca4b33-d552-4eee-9065-defdc1db080f`. Do not assume a Git push deploys Pages.

@@ -10,6 +10,9 @@ test('Pages and Vercel enforce the same script policy and allow only built JSON-
   assert.equal(pages, vercel)
   assert.ok(pages.includes("script-src 'self'"))
   assert.ok(!pages.includes("script-src 'self' 'unsafe-inline'"))
+  assert.ok(pages.includes("frame-ancestors 'self'"))
+  assert.ok(!pages.includes("frame-ancestors 'none'"))
+  assert.ok(readFileSync('public/_headers', 'utf8').includes('X-Frame-Options: SAMEORIGIN'))
   const source = readFileSync('index.html', 'utf8')
   for (const html of [source.replace('"url":"PUBLIC_PERSON_URL",', ''),
     source.replace('PUBLIC_PERSON_URL', 'https://mrugo.dev/')]) {
