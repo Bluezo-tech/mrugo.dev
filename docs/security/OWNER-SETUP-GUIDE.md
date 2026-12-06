@@ -1,23 +1,22 @@
 # Owner setup guide — 5 December 2026
 
-The Paystack sandbox, isolated Supabase role tests, production migrations, functions and Pages upload are complete. Use only synthetic data for further testing. Never send live payment keys, SMTP passwords, OTPs, or customer exports in chat. Store credentials only in their service dashboard or an ignored local file.
+The Paystack sandbox, isolated Supabase role tests, production migrations, functions and Pages upload are complete. The owner corrected Gmail SMTP on 5 December; a live request reached code entry, and the owner reported sign-in on 6 December. Independent session/UUID inspection remains open because browser access was unavailable during the follow-up. Use only synthetic data for further testing. Never send live payment keys, SMTP passwords, OTPs, or customer exports in chat. Store credentials only in their service dashboard or an ignored local file.
 
 ## Mandatory release blockers
 
-### 1. Repair production administrator email
+### 1. Independently verify the administrator session
 
-1. Open [Supabase Dashboard](https://supabase.com/dashboard) → project `dahzqrnoypdadspgarjb` → **Authentication → Logs**. Find the latest failed OTP request for `bluezotech@gmail.com` and confirm the SMTP error. Earlier logs showed Gmail `535 5.7.8`.
-2. Open **Authentication → SMTP Settings**. Confirm sender and SMTP username, then replace the rejected password with a current Google app password, or configure a transactional SMTP provider. Enter and save the credential yourself in Supabase; this changes an authentication credential.
-3. Keep the password in Supabase's secret settings or a password manager. Do not add it to Git, send it in chat, or place it in a URL. No Paystack credential or real customer data is required.
-4. Open [live admin sign-in](https://mrugo.dev/admin), request a code for `bluezotech@gmail.com`, and complete sign-in. Verify no email error appears and the CMS loads. This is the production Auth delivery and admin continuity test.
-5. Google app passwords generally require an eligible account with two-step verification; a transactional SMTP provider may offer a free tier but could charge after quota. Local Supabase Mailpit is free for application tests but cannot prove production email delivery. No subscription upgrade is inherently required by the repository.
+1. Keep the signed-in [live admin page](https://mrugo.dev/admin) open in the in-app browser and reconnect browser access for the auditor. No new OTP request is needed if the session is still active.
+2. The auditor must observe the CMS, confirm the session's Auth ID and email from the authenticated Supabase client, and check a protected admin operation without reading customer rows. This is the remaining production session gate.
+3. If the session has expired, request one new code for `bluezotech@gmail.com`; avoid rapid repeat requests because Supabase rate-limits them. Enter the code yourself and return browser control. Never send the code in chat.
+4. SMTP username is now the full Gmail address and the owner saved a new app password. A controlled request reached the code-entry screen. No paid upgrade was needed. If delivery regresses, use Supabase Dashboard → project `dahzqrnoypdadspgarjb` → **Authentication → Logs** and **Emails → SMTP Settings**; keep any replacement credential in Supabase or a password manager.
 
 ### 2. Confirm immutable administrator identity
 
 1. After successful sign-in, open Supabase Dashboard → **Authentication → Users** and locate the confirmed `bluezotech@gmail.com` user. Record its immutable Auth `id` in a restricted release record. Do not retain `ugodesktop@gmail.com` as admin.
 2. In **SQL Editor**, insert only the verified ID into `portfolio_private.admin_user_ids`. Check the existing schema and use a reviewed transaction. Verify `portfolio_is_admin()` returns true in that user's session and false for an ordinary synthetic account, including one presenting a stale matching email.
 3. Only after those checks, set `portfolio_private.admin_auth_config.use_user_ids=true` in a reviewed transaction. Recheck the legitimate CMS session and ordinary-user denial. Revert the flag to false if the legitimate administrator loses access. The current production migration leaves it false to avoid lockout.
-4. Use each account's own OTP/session. Keep service-role or database credentials in Supabase, never the browser bundle. This test depends on the SMTP repair above. Supabase local Auth testing was free; production cutover requires no new subscription.
+4. Use each account's own OTP/session. Keep service-role or database credentials in Supabase, never the browser bundle. This test depends on independent session verification above. Supabase local Auth testing was free; production cutover requires no new subscription.
 
 ## Recommended improvements
 
