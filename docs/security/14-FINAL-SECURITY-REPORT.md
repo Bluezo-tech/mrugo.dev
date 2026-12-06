@@ -2,6 +2,23 @@
 
 ## Verdict
 
+**Heavy-promotion readiness remains conditional.** The deployed fixes are not evidence that every release gate passed. Outstanding gates include actual declined/delayed sandbox journeys and download expiry, deployed ordinary-user authorization, trusted gateway address verification, isolated capacity tests, backup restoration, alert delivery and final desktop/voice journeys. Retention remains disabled at the owner's request.
+
+### Follow-up verification, 6 December
+
+- Chose private Cloudflare R2 as the off-device destination. Added `scripts/upload-backup-r2.ps1`, restricted to completed encrypted directories, with downloaded byte verification through rclone. Installed rclone 1.76.0 through winget. R2 bucket, token, live upload, schedule and recovery drill remain unverified; in-app browser access was unavailable and the owner's Chrome was not used after their instruction.
+
+- Owner selected owner-managed backups. Added `scripts/encrypted-backup.mjs` with streamed age encryption, encrypted Storage manifest, explicit project/TLS checks, and incomplete-run marking. Installed age 1.4.0 using verified winget package. Synthetic PostgreSQL archive encryption/decryption preserved its SHA-256. Syntax and missing-configuration fail-closed checks passed. Full exporter integration, production export, private off-device destination, credentials, compatible PostgreSQL client, scheduling, monitoring and recovery-key custody remain outstanding; no production backup or schedule was created. See the expanded owner guide. No paid service was purchased.
+
+- Signed-in Chrome dashboard inspection confirmed the production project is Healthy, latest migration is `atomic_security_operations`, and **Free Plan does not include project backups**. No scheduled backup was available. Recovery readiness remains blocked until an owner-approved backup system exists; no upgrade was purchased or customer export made.
+- Supabase organization usage (9 November–9 December cycle): database 0.029/0.5 GB, egress 0.05/5 GB, Edge invocations 2,687/500,000, MAU 3/50,000; dashboard reported no quota exceeded. This is a usage snapshot, not a traffic-capacity guarantee. Other provider budgets and alert delivery remain unverified.
+- `node tests/security-recovery-load.mjs` passed against a disposable PostgreSQL container with network `none` and no published ports. 120 claims at 12 workers admitted exactly 5 and denied 115 without errors; 24 settlement calls produced one receipt. Synthetic pg_dump/pg_restore preserved the paid order/receipt, anonymous settlement denial, tested RLS flag, disabled retention and idempotent replay. Elapsed claim time 19,171 ms, p95 3,044 ms includes Docker/psql startup overhead and is not HTTP latency. This minimal-schema drill does not establish full Supabase/Auth/Storage or production recovery.
+
+- Docker engine independently responded with version 29.8.1; no reinstall or configuration change was made.
+- `node --test tests/*.test.mjs`: **28 passed, zero failures**. Added tests confirm failed/abandoned/pending/processing/ongoing provider responses create no receipt or notification, later success settles once, and unpaid orders/wrong bearer tokens cannot download. These are isolated mocked-provider tests, not additional actual Paystack transactions or storage expiry tests.
+- The in-app browser reported `Local browser access is unavailable for this chat`; desktop and signed-in dashboard checks could not resume. No personal browser was opened.
+- Production build passed with `VITE_PUBLIC_SITE_URL=https://mrugo.dev` (bundle-size advisory remains). The download regression also confirms a paid order with the correct token requests a 60-second signed URL; actual storage enforcement after expiration remains unverified. Payment tests were rerun successfully after adding that assertion. No application source or production configuration changed in this follow-up.
+
 **Security code deployed; administrator immutable-ID mode is active.** On 5 December the owner corrected Gmail SMTP and a controlled live `/admin` request advanced to code entry. On 6 December the owner reported sign-in; production Auth showed one confirmed `bluezotech@gmail.com` account with a same-day sign-in, and a fresh in-app browser tab opened the authenticated CMS. That account's Auth UUID was added as the only administrator ID. Approved-ID and same-email/unapproved-ID database tests passed both before and after enabling UUID mode. No live payment was initiated.
 
 ## Deployed release
@@ -28,7 +45,7 @@ The build contained no long live/test payment or Supabase secret values. The rot
 
 1. **Completed administrator cutover:** one confirmed account's UUID was added and UUID mode enabled with a guarded update. Post-cutover `portfolio_is_admin()` returned true for the approved ID and false for a different ID presenting the same email. A fresh browser tab opened the signed-in CMS. A production ordinary-user JWT and visual desktop iframe preview were not independently exercised after this cutover.
 3. **Recommended:** approve and schedule retention periods for inquiries, chat and attempt logs; assess Cloudflare mail DNS, origin TLS and gateway rate controls; observe forwarded-address behavior. CSP still permits inline styles and broad HTTPS connection/image destinations for dynamic content. Daily reports retain uncertain delivery claims to prevent automatic duplicate Telegram sends.
-4. **Optional:** live microphone test, broader deployed CSP journeys, declined Paystack test card, production DAST and backup restore drill. No live Paystack charge is needed.
+4. **Open promotion gates:** live microphone test, broader deployed CSP journeys, declined/delayed Paystack test journeys, download expiry, scoped penetration testing, capacity and quota review, monitoring delivery, and backup restore drill. No live Paystack charge is needed. These are not passed or waived.
 
 Supabase's advisor reports leaked-password protection disabled, potentially plan dependent; the CMS uses email OTP. It also flags authenticated EXECUTE on `portfolio_is_admin()`, an intentional boolean SECURITY DEFINER helper for RLS. Anon EXECUTE is revoked and the function does not return private rows.
 

@@ -25,6 +25,13 @@ async function hmac(body, timestamp) {
 
 function fakeDatabase(state) {
   return {
+    storage: { from(bucket) {
+      assert.equal(bucket, 'portfolio-products')
+      return { async createSignedUrl(path, ttl) {
+        state.signedDownloads = [...(state.signedDownloads ?? []), { path, ttl }]
+        return { data: { signedUrl: 'https://isolated.supabase.test/synthetic-signed-download' }, error: null }
+      } }
+    } },
     async rpc(name, args) {
       if (name === 'portfolio_claim_attempt') {
         assert.equal(args.p_kind, 'payment')
@@ -75,7 +82,7 @@ function fakeDatabase(state) {
       }
       if (table === 'portfolio_product_files') return {
         select() { return this }, eq() { return this },
-        async maybeSingle() { return { data: { product_id: state.product.id }, error: null } },
+        async maybeSingle() { return { data: { product_id: state.product.id, object_path: 'synthetic/book.pdf' }, error: null } },
       }
       throw new Error(`Unexpected table ${table}`)
     },
@@ -110,7 +117,7 @@ async function loadHandler(state) {
       }
       if (!String(url).includes('/transaction/verify/')) throw new Error('Unexpected provider call')
       return Response.json({ status: true, data: {
-        status: 'success', reference, amount: state.providerAmount,
+        status: state.providerStatus ?? 'success', reference, amount: state.providerAmount,
         currency: 'NGN', customer: { email: 'buyer@example.test' }, paid_at: '2026-12-03T08:00:00Z',
       } })
     },
@@ -231,4 +238,44 @@ test('checkout rejects a lookalike Paystack host', async () => {
     body: JSON.stringify({ kind: 'support', amount: 500, currency: 'NGN', email: 'buyer@example.test' }),
   }))
   assert.equal(response.status, 503)
+})
+
+test('failed, abandoned and delayed provider payments create no receipt; later success settles once', async () => {
+  const data = state()
+  const handler = await loadHandler(data)
+  const body = JSON.stringify({ event: 'charge.success', data: { reference } })
+  const now = Math.floor(Date.now() / 1000)
+  const signature = `t=${now},v1=whk_test:${await hmac(body, now)}`
+  for (const status of ['failed', 'abandoned', 'pending', 'processing', 'ongoing']) {
+    data.providerStatus = status
+    assert.equal((await webhook(handler, body, signature)).status, 200)
+    assert.equal(data.order.status, 'pending')
+    assert.equal(data.receipts.length, 0)
+    assert.equal(data.notifications, 0)
+  }
+  data.providerStatus = 'success'
+  assert.equal((await webhook(handler, body, signature)).status, 200)
+  await Promise.all(data.background)
+  assert.equal(data.receipts.length, 1)
+  assert.equal(data.notifications, 1)
+})
+
+test('download rejects unpaid orders and incorrect bearer tokens', async () => {
+  const data = state()
+  const access = 'a'.repeat(64)
+  data.order.access_hash = Buffer.from(await webcrypto.subtle.digest('SHA-256', new TextEncoder().encode(access))).toString('hex')
+  data.order.kind = 'ebook'
+  data.order.product_id = data.product.id
+  const handler = await loadHandler(data)
+  const request = (token) => handler(new Request('https://isolated.supabase.test/functions/v1/payments/download', {
+    method: 'POST', headers: { origin: 'https://mrugo.dev', 'content-type': 'application/json' },
+    body: JSON.stringify({ reference, access: token }),
+  }))
+  assert.equal((await request(access)).status, 403)
+  data.order.status = 'paid'
+  assert.equal((await request('b'.repeat(64))).status, 403)
+  assert.equal(data.signedDownloads, undefined)
+  assert.equal((await request(access)).status, 200)
+  assert.deepEqual(data.signedDownloads, [{ path: 'synthetic/book.pdf', ttl: 60 }])
+  assert.equal(data.providerCalls, 0)
 })
