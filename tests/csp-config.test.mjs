@@ -9,6 +9,7 @@ test('Pages and Vercel enforce the same script policy and allow only built JSON-
     .find(header => header.key === 'Content-Security-Policy')?.value
   assert.equal(pages, vercel)
   assert.ok(pages.includes("script-src 'self'"))
+  assert.ok(pages.includes("script-src 'self' https://static.cloudflareinsights.com "))
   assert.ok(!pages.includes("script-src 'self' 'unsafe-inline'"))
   assert.ok(pages.includes("frame-ancestors 'self'"))
   assert.ok(!pages.includes("frame-ancestors 'none'"))
