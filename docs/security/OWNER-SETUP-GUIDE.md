@@ -1,5 +1,7 @@
 # Owner setup guide — 6 December 2026
 
+**7 December deployment note:** the security branch contains a narrow CSP fix for Cloudflare Web Analytics. The live homepage still blocks `https://static.cloudflareinsights.com/beacon.min.js` until a new Pages build is deployed. Build with `VITE_PUBLIC_SITE_URL=https://mrugo.dev`, deploy the resulting `dist` to the existing Cloudflare Pages project `mrugo`, then run `BROWSER_SMOKE_BASE=https://mrugo.dev` with `tests/security-browser-smoke.py` in an isolated Playwright browser and confirm no CSP violations. This chat's signed-in Cloudflare browser window is no longer available, and the Wrangler package retrieval did not complete; no deployment was attempted. Keep the current live release until this controlled deployment can be verified.
+
 The Paystack sandbox, isolated Supabase role tests, production migrations, functions and Pages upload are complete. The owner corrected Gmail SMTP on 5 December and signed in on 6 December. A fresh in-app tab opened the authenticated CMS. Production UUID mode is active with the approved account as its sole administrator; database tests allowed that ID and denied an unapproved ID with the same email. Use only synthetic data for further testing. Never send live payment keys, SMTP passwords, OTPs, or customer exports in chat. Store credentials only in their service dashboard or an ignored local file.
 
 ## Mandatory release blockers

@@ -9,7 +9,9 @@ ROUTES = ("/",) if BASE.startswith("http://127.0.0.1:") else ("/", "/admin", "/p
 with sync_playwright() as playwright:
     browser = playwright.chromium.launch(
         headless=True,
-        executable_path=r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+        executable_path=os.environ.get(
+            "BROWSER_SMOKE_CHROME", r"C:\Program Files\Google\Chrome\Application\chrome.exe"
+        ),
     )
     context = browser.new_context(viewport={"width": 1440, "height": 900})
     for route in ROUTES:
