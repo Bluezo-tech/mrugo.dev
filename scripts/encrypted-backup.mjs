@@ -16,9 +16,19 @@ const root = resolve(env.BACKUP_ROOT)
 const rel = relative(process.cwd(), root)
 if (!rel.startsWith('..') && !isAbsolute(rel)) throw new Error('Backup destination must be outside repository')
 const url = new URL(env.SUPABASE_BACKUP_URL)
-if (url.protocol !== 'https:' || !url.hostname.endsWith('.supabase.co')) throw new Error('Expected hosted Supabase HTTPS URL')
-if (env.BACKUP_CONFIRMED_PROJECT !== url.hostname.split('.')[0]) throw new Error('Explicit project confirmation required')
-if (env.PGSSLMODE !== 'verify-full') throw new Error('Database TLS verification required: PGSSLMODE=verify-full')
+const isolated = env.BACKUP_ISOLATED_TEST === '1'
+if (isolated) {
+  if (url.href !== 'http://127.0.0.1:54321/' || env.PGHOST !== '127.0.0.1' ||
+      env.BACKUP_CONFIRMED_PROJECT !== 'isolated-local' || env.PGSSLMODE !== 'disable' ||
+      env.BACKUP_LOCAL_DB_CONTAINER !== 'supabase_db_portfolio-security-local') {
+    throw new Error('Isolated backup test requires the fixed loopback Supabase stack')
+  }
+} else {
+  if (url.protocol !== 'https:' || !url.hostname.endsWith('.supabase.co')) throw new Error('Expected hosted Supabase HTTPS URL')
+  if (env.BACKUP_CONFIRMED_PROJECT !== url.hostname.split('.')[0]) throw new Error('Explicit project confirmation required')
+  if (env.PGSSLMODE !== 'verify-full') throw new Error('Database TLS verification required: PGSSLMODE=verify-full')
+  if (env.BACKUP_LOCAL_DB_CONTAINER) throw new Error('Local database container is test-only')
+}
 const dir = join(root, `${new Date().toISOString().replaceAll(':','-')}-${randomUUID()}.partial`)
 await mkdir(dir, { recursive:true, mode:0o700 })
 const completed = (child, label) => new Promise((res,rej) => {
@@ -31,7 +41,9 @@ async function encrypt(stream, filename) {
   catch(error) { age.kill(); throw error }
 }
 try {
-  const dump = spawn(env.PG_DUMP_BIN || 'pg_dump', ['--format=custom','--no-password'], { stdio:['ignore','pipe','ignore'], env })
+  const dump = isolated
+    ? spawn('docker', ['exec', env.BACKUP_LOCAL_DB_CONTAINER, 'pg_dump', '-U', 'postgres', '-d', 'postgres', '--format=custom', '--no-password'], { stdio:['ignore','pipe','ignore'] })
+    : spawn(env.PG_DUMP_BIN || 'pg_dump', ['--format=custom','--no-password'], { stdio:['ignore','pipe','ignore'], env })
   try { await Promise.all([completed(dump,'Database dump'), encrypt(dump.stdout,'database.dump.age')]) }
   catch(error) { dump.kill(); throw error }
   const client = createClient(url.href, env.SUPABASE_BACKUP_KEY, { auth:{ persistSession:false,autoRefreshToken:false } })
