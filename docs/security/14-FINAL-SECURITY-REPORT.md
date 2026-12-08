@@ -1,4 +1,4 @@
-# Consolidated security report — updated 7 December 2026
+# Consolidated security report — updated 8 December 2026
 
 ## Verdict
 
@@ -14,7 +14,9 @@
 | 6. Browser journeys | Headless deployed `/`, `/admin` and `/payment/return` render without uncaught errors. Synthetic microphone recording and deletion worked without transmitting audio. Cloudflare analytics beacon is blocked by deployed CSP; repository fix awaits deployment and live verification. Actual transcription response, signed-in CMS and full receipt journeys remain unverified. | Open |
 | 7. Final release review | 28 regression tests, build, full npm audit, anonymous denial probes and isolated recovery/load drill passed. The remaining gates above prevent a full promotion verdict. | Conditional |
 
-### Follow-up verification, 6–7 December
+### Follow-up verification, 6–8 December
+
+- **8 December recheck:** production `HEAD /` still returned 200 with HSTS but without the Cloudflare Analytics script allowance in CSP; the security-branch fix is not deployed. Full `npm audit` still reported zero advisories. Docker engine 29.8.1 was available. The in-app Cloudflare dashboard remained on its loading screen and logged `Cannot read properties of undefined (reading 'Domain')`; no Pages release was attempted. No Wrangler installation/session or Pages credential was available locally. The Paystack test-secret file is absent, and the disclosed R2 temporary key file still exists; the owner chose to keep the disclosed token active, and the prior automatic approval review blocked deletion of the file. No live payment, customer export or production data change was made in this recheck.
 
 - **7 December Storage expiry test:** Docker Desktop 29.8.1 was started without reinstall or configuration change. The cached local Supabase stack was started with Auth, REST, Storage and gateway. `tests/security-storage-expiry.mjs` created a private synthetic bucket and object, issued a two-second signed URL, received HTTP 200 and correct bytes immediately, then HTTP 400 after expiry; the synthetic object and bucket were removed. This verifies local Storage behavior, not production expiry or receipt authorization.
 - `npm run preview` and the isolated local browser smoke test now pass after bypassing the broken Deno-based Vite launcher. `npm run lint` completed with warnings and no errors after bypassing the same Deno-based oxlint launcher. A stale test preview child process was identified by its command line and stopped; the local Supabase stack was stopped with its data volume preserved after the Storage test.
