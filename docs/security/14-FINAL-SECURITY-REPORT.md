@@ -1,4 +1,4 @@
-# Consolidated security report — updated 8 December 2026
+# Consolidated security report — updated 9 December 2026
 
 ## Verdict
 
@@ -14,8 +14,9 @@
 | 6. Browser journeys | Headless deployed `/`, `/admin` and `/payment/return` render without uncaught errors. Synthetic microphone recording and deletion worked without transmitting audio. The Cloudflare Analytics CSP allowance was deployed on 8 December and live headers passed. The approved administrator's signed-in CMS and Receipts view opened without browser errors. Actual transcription response, desktop editing and full receipt journey remain unverified. | Open |
 | 7. Final release review | 28 regression tests, build, full npm audit, anonymous denial probes and isolated recovery/load drill passed. The remaining gates above prevent a full promotion verdict. | Conditional |
 
-### Follow-up verification, 6–8 December
+### Follow-up verification, 6–9 December
 
+- **9 December live recheck:** `HEAD` requests to `/`, `/admin` and `/payment/return` each returned 200 with HSTS and the deployed Cloudflare Analytics CSP allowance. The Codex in-app browser service reported that local browser access was unavailable for this chat, so the ordinary-account OTP/JWT test, desktop editing and live receipt journey could not be completed in this run. No production records were read or changed. The existing synthetic database drill and 28 regression tests passed on 8 December; this header recheck does not extend those results to hosted capacity or recovery.
 - **8 December continued isolation recheck:** Docker engine 29.8.1 was available. The network-isolated, unpublished PostgreSQL recovery container was started for one drill and stopped afterward. The drill admitted five of 120 concurrent rate-limit claims across 12 workers, denied 115, settled one of 24 simultaneous payment attempts as new, retained exactly one receipt and passed a synthetic SQL restore. The 28 Node regression tests passed again. This does not verify hosted HTTP capacity, full Supabase/Storage restoration or alert delivery.
 - **8 December deployed ordinary-user gate:** a controlled OTP request for the distinct ordinary Auth account returned HTTP 200 from the production Auth endpoint. The in-app browser connection then became unavailable before the code could be read and a JWT obtained. No ordinary-user access verdict is claimed; the administrator session was not signed out.
 - **8 December signed-in CMS:** an existing approved-administrator session opened `/admin`, showed the CMS navigation and Receipts section, and loaded the verified-payment-records view. The browser reported zero console errors. No content or production data was changed. This confirms the admin session can reach the UI; it does not establish ordinary-user JWT denial, record-level authorization, receipt link expiry or desktop editing.
