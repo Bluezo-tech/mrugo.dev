@@ -36,6 +36,9 @@ $actual = @(Get-ChildItem (Join-Path $source 'migrations') -Filter '*.sql' | For
 if (@(Compare-Object $order $actual).Count -ne 0) { throw 'Migration inventory changed; review dependency order before local setup.' }
 New-Item -ItemType Directory -Force (Join-Path $target 'supabase/migrations') | Out-Null
 Copy-Item (Join-Path $source 'config.toml') (Join-Path $target 'supabase/config.toml') -Force
+$functionTarget = Join-Path $target 'supabase/functions'
+New-Item -ItemType Directory -Force $functionTarget | Out-Null
+Copy-Item (Join-Path $source 'functions/*') $functionTarget -Recurse -Force
 for ($i = 0; $i -lt $order.Count; $i++) {
   $name = $order[$i]
   $version = '2026120301{0:D4}' -f $i
