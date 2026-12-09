@@ -80,6 +80,7 @@
 
 ## Verification
   - **9 December backup token rotation:** the owner deleted the disclosed 6 December `mrugo-backup-upload` token after creating a replacement. A read-only Cloudflare dashboard check showed exactly one active R2 account token, issued 9 December, with Object Read & Write limited to `mrugo-private-backups`. The replacement key values were not viewed. No production backup or R2 upload was attempted. On this machine `age`, `age-keygen` and `rclone` are available, but `pg_dump`/`pg_restore` and backup environment variables are absent and Docker's engine is closed. The earlier isolated restore drill remains the only recovery verification.
+  - **9 December recovery-key preparation:** the owner generated an age identity locally. The file initially inherited read access for a Windows sandbox group; the ACL was corrected to grant only the current Windows account access. Synthetic content encrypted to its public recipient decrypted byte-for-byte with the private identity. Off-device and password-manager custody are not yet confirmed, and no production backup uses this identity yet.
 
 | Area | Result |
 |---|---|
