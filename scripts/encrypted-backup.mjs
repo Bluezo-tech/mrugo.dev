@@ -9,9 +9,12 @@ import { randomUUID, createHash } from 'node:crypto'
 import { createClient } from '@supabase/supabase-js'
 
 const env = process.env
-for (const name of ['BACKUP_ROOT','BACKUP_AGE_RECIPIENT','SUPABASE_BACKUP_URL','SUPABASE_BACKUP_KEY','PGHOST','PGUSER','PGDATABASE','PGPASSFILE']) {
+for (const name of ['BACKUP_ROOT','BACKUP_AGE_RECIPIENT','SUPABASE_BACKUP_URL','SUPABASE_BACKUP_KEY','PGHOST','PGUSER','PGDATABASE']) {
   if (!env[name]) throw new Error(`Missing ${name}`)
 }
+// A one-off interactive run may provide PGPASSWORD in its child-process
+// environment; scheduled jobs should use a restricted PGPASSFILE instead.
+if (!env.PGPASSFILE && !env.PGPASSWORD) throw new Error('Missing PGPASSFILE or PGPASSWORD')
 const root = resolve(env.BACKUP_ROOT)
 const rel = relative(process.cwd(), root)
 if (!rel.startsWith('..') && !isAbsolute(rel)) throw new Error('Backup destination must be outside repository')

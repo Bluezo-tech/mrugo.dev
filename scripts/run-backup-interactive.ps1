@@ -1,0 +1,92 @@
+param([switch]$ValidateOnly)
+$ErrorActionPreference = 'Stop'
+Set-StrictMode -Version Latest
+
+$project = 'dahzqrnoypdadspgarjb'
+$repo = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path
+$key = Join-Path $env:USERPROFILE 'Documents\mrugo-backup-recovery\recovery-key.txt'
+$dump = Join-Path $env:LOCALAPPDATA 'mrugo-tools\postgresql-17.12\pgsql\bin\pg_dump.exe'
+$root = Join-Path $env:LOCALAPPDATA 'mrugo-backup-staging'
+foreach ($path in @($key, $dump)) {
+  if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "Missing backup prerequisite: $path" }
+}
+foreach ($name in @('node','age','age-keygen','rclone')) {
+  if (-not (Get-Command $name -ErrorAction SilentlyContinue)) { throw "Missing backup tool: $name" }
+}
+$version = (& $dump --version)
+if ($LASTEXITCODE -ne 0 -or $version -notmatch 'PostgreSQL\) 17\.') { throw 'PostgreSQL 17 pg_dump is required' }
+$recipient = (& age-keygen -y $key).Trim()
+if ($LASTEXITCODE -ne 0 -or $recipient -notmatch '^age1[0-9a-z]+$') { throw 'Invalid age recipient' }
+if ($ValidateOnly) { Write-Output 'PASS: backup tools and recovery recipient are ready; no production data accessed.'; exit 0 }
+
+function Read-Private([string]$prompt) {
+  $secure = Read-Host -Prompt $prompt -AsSecureString
+  $pointer = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+  try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($pointer) }
+  finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($pointer) }
+}
+
+Write-Output 'Use only the saved production credentials. Input is masked and is not written to a file.'
+$hostName = (Read-Host 'Session pooler host').Trim()
+$port = (Read-Host 'Session pooler port').Trim()
+$database = (Read-Host 'Database name').Trim()
+$user = (Read-Host 'Session pooler user').Trim()
+if ($hostName -notmatch '^[a-z0-9.-]+\.pooler\.supabase\.com$' -or $port -ne '5432' -or
+    $database -ne 'postgres' -or $user -ne "postgres.$project") {
+  throw 'Connection parameters do not match the confirmed project Session pooler'
+}
+$dbPassword = Read-Private 'Existing database password'
+$storageKey = Read-Private 'Legacy Supabase service_role key'
+$r2Access = Read-Private 'Replacement R2 Access Key ID'
+$r2Secret = Read-Private 'Replacement R2 Secret Access Key'
+if (-not $dbPassword -or $storageKey -notmatch '^eyJ' -or -not $r2Access -or -not $r2Secret) {
+  throw 'One or more backup credentials are missing or have an unexpected format'
+}
+
+New-Item -ItemType Directory -Path $root -Force | Out-Null
+$acl = Get-Acl -LiteralPath $root
+$acl.SetAccessRuleProtection($true, $false)
+$rule = New-Object System.Security.AccessControl.FileSystemAccessRule(
+  [Security.Principal.WindowsIdentity]::GetCurrent().Name,
+  'FullControl', 'ContainerInherit,ObjectInherit', 'None', 'Allow'
+)
+$acl.AddAccessRule($rule)
+Set-Acl -LiteralPath $root -AclObject $acl
+
+$names = @('BACKUP_ROOT','BACKUP_AGE_RECIPIENT','SUPABASE_BACKUP_URL','SUPABASE_BACKUP_KEY',
+  'BACKUP_CONFIRMED_PROJECT','PGHOST','PGPORT','PGDATABASE','PGUSER','PGPASSWORD',
+  'PGSSLMODE','PGSSLROOTCERT','PG_DUMP_BIN','R2_ACCOUNT_ID','R2_BUCKET',
+  'R2_ACCESS_KEY_ID','R2_SECRET_ACCESS_KEY')
+try {
+  $env:BACKUP_ROOT = $root
+  $env:BACKUP_AGE_RECIPIENT = $recipient
+  $env:SUPABASE_BACKUP_URL = "https://$project.supabase.co"
+  $env:SUPABASE_BACKUP_KEY = $storageKey
+  $env:BACKUP_CONFIRMED_PROJECT = $project
+  $env:PGHOST = $hostName
+  $env:PGPORT = $port
+  $env:PGDATABASE = $database
+  $env:PGUSER = $user
+  $env:PGPASSWORD = $dbPassword
+  $env:PGSSLMODE = 'verify-full'
+  $env:PGSSLROOTCERT = 'system'
+  $env:PG_DUMP_BIN = $dump
+  $env:R2_ACCOUNT_ID = '47b74c176c9e4b1d9eba034b01444015'
+  $env:R2_BUCKET = 'mrugo-private-backups'
+  $env:R2_ACCESS_KEY_ID = $r2Access
+  $env:R2_SECRET_ACCESS_KEY = $r2Secret
+  $before = @((Get-ChildItem -LiteralPath $root -Directory -Filter '*.complete' -ErrorAction SilentlyContinue).FullName)
+  Push-Location $repo
+  try {
+    & node (Join-Path $PSScriptRoot 'encrypted-backup.mjs')
+    if ($LASTEXITCODE -ne 0) { throw 'Encrypted export did not complete; no upload attempted' }
+    $new = @((Get-ChildItem -LiteralPath $root -Directory -Filter '*.complete').FullName | Where-Object { $_ -notin $before })
+    if ($new.Count -ne 1) { throw 'Could not identify exactly one new completed backup' }
+    & (Join-Path $PSScriptRoot 'upload-backup-r2.ps1') -BackupDirectory $new[0]
+    if ($LASTEXITCODE -and $LASTEXITCODE -ne 0) { throw 'R2 upload verification failed' }
+    Write-Output 'PASS: encrypted production export and verified R2 copy. Isolated restore and scheduling remain.'
+  } finally { Pop-Location }
+} finally {
+  foreach ($name in $names) { Remove-Item "Env:$name" -ErrorAction SilentlyContinue }
+  $dbPassword = $null; $storageKey = $null; $r2Access = $null; $r2Secret = $null
+}
