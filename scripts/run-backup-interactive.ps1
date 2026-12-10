@@ -17,6 +17,14 @@ $version = (& $dump --version)
 if ($LASTEXITCODE -ne 0 -or $version -notmatch 'PostgreSQL\) 17\.') { throw 'PostgreSQL 17 pg_dump is required' }
 $recipient = (& age-keygen -y $key).Trim()
 if ($LASTEXITCODE -ne 0 -or $recipient -notmatch '^age1[0-9a-z]+$') { throw 'Invalid age recipient' }
+New-Item -ItemType Directory -Path $root -Force | Out-Null
+$account = [Security.Principal.WindowsIdentity]::GetCurrent().Name
+& icacls $root /grant:r "${account}:(OI)(CI)F" | Out-Null
+if ($LASTEXITCODE -ne 0) { throw 'Could not grant the current account staging-folder access' }
+& icacls $root /inheritance:r | Out-Null
+if ($LASTEXITCODE -ne 0) { throw 'Could not remove inherited staging-folder access' }
+$access = @((Get-Acl -LiteralPath $root).Access | Where-Object { $_.IdentityReference.Value -ne $account })
+if ($access.Count -ne 0) { throw 'Staging folder has unexpected access entries' }
 if ($ValidateOnly) { Write-Output 'PASS: backup tools and recovery recipient are ready; no production data accessed.'; exit 0 }
 
 function Read-Private([string]$prompt) {
@@ -42,16 +50,6 @@ $r2Secret = Read-Private 'Replacement R2 Secret Access Key'
 if (-not $dbPassword -or $storageKey -notmatch '^eyJ' -or -not $r2Access -or -not $r2Secret) {
   throw 'One or more backup credentials are missing or have an unexpected format'
 }
-
-New-Item -ItemType Directory -Path $root -Force | Out-Null
-$acl = Get-Acl -LiteralPath $root
-$acl.SetAccessRuleProtection($true, $false)
-$rule = New-Object System.Security.AccessControl.FileSystemAccessRule(
-  [Security.Principal.WindowsIdentity]::GetCurrent().Name,
-  'FullControl', 'ContainerInherit,ObjectInherit', 'None', 'Allow'
-)
-$acl.AddAccessRule($rule)
-Set-Acl -LiteralPath $root -AclObject $acl
 
 $names = @('BACKUP_ROOT','BACKUP_AGE_RECIPIENT','SUPABASE_BACKUP_URL','SUPABASE_BACKUP_KEY',
   'BACKUP_CONFIRMED_PROJECT','PGHOST','PGPORT','PGDATABASE','PGUSER','PGPASSWORD',
