@@ -7,6 +7,7 @@ import { mkdir, writeFile, rename } from 'node:fs/promises'
 import { resolve, join, relative, isAbsolute } from 'node:path'
 import { randomUUID, createHash } from 'node:crypto'
 import { createClient } from '@supabase/supabase-js'
+import { backupHeaders, backupFetch } from './backup-auth.mjs'
 
 const env = process.env
 for (const name of ['BACKUP_ROOT','BACKUP_AGE_RECIPIENT','SUPABASE_BACKUP_URL','SUPABASE_BACKUP_KEY','PGHOST','PGUSER','PGDATABASE']) {
@@ -49,7 +50,10 @@ try {
     : spawn(env.PG_DUMP_BIN || 'pg_dump', ['--format=custom','--no-password'], { stdio:['ignore','pipe','ignore'], env })
   try { await Promise.all([completed(dump,'Database dump'), encrypt(dump.stdout,'database.dump.age')]) }
   catch(error) { dump.kill(); throw error }
-  const client = createClient(url.href, env.SUPABASE_BACKUP_KEY, { auth:{ persistSession:false,autoRefreshToken:false } })
+  const client = createClient(url.href, env.SUPABASE_BACKUP_KEY, {
+    auth:{ persistSession:false,autoRefreshToken:false },
+    global:{ fetch:backupFetch(env.SUPABASE_BACKUP_KEY) },
+  })
   const { data:buckets, error } = await client.storage.listBuckets()
   if (error) throw new Error('Bucket inventory failed')
   const manifest = { version:1, project:env.BACKUP_CONFIRMED_PROJECT, started:dir.split(/[\\/]/).at(-1), buckets, objects:[] }
@@ -65,7 +69,7 @@ try {
           if (!item.id) { folders.push(path); continue }
           const id = randomUUID()
           const objectUrl = new URL(`/storage/v1/object/authenticated/${encodeURIComponent(bucket.id)}/${path.split('/').map(encodeURIComponent).join('/')}`,url)
-          const response = await fetch(objectUrl,{headers:{apikey:env.SUPABASE_BACKUP_KEY,Authorization:`Bearer ${env.SUPABASE_BACKUP_KEY}`},signal:AbortSignal.timeout(300000),redirect:'error'})
+          const response = await fetch(objectUrl,{headers:backupHeaders(env.SUPABASE_BACKUP_KEY),signal:AbortSignal.timeout(300000),redirect:'error'})
           if (!response.ok || !response.body) throw new Error('Object download failed')
           const digest = createHash('sha256'); let size=0
           async function* chunks() { for await (const chunk of response.body) { digest.update(chunk); size+=chunk.length; yield chunk } }
