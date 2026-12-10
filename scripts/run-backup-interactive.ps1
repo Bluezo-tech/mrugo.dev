@@ -75,12 +75,12 @@ try {
   $env:R2_BUCKET = 'mrugo-private-backups'
   $env:R2_ACCESS_KEY_ID = $r2Access
   $env:R2_SECRET_ACCESS_KEY = $r2Secret
-  $before = @((Get-ChildItem -LiteralPath $root -Directory -Filter '*.complete' -ErrorAction SilentlyContinue).FullName)
+  $before = @(Get-ChildItem -LiteralPath $root -Directory -Filter '*.complete' -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName })
   Push-Location $repo
   try {
     & node (Join-Path $PSScriptRoot 'encrypted-backup.mjs')
     if ($LASTEXITCODE -ne 0) { throw 'Encrypted export did not complete; no upload attempted' }
-    $new = @((Get-ChildItem -LiteralPath $root -Directory -Filter '*.complete').FullName | Where-Object { $_ -notin $before })
+    $new = @(Get-ChildItem -LiteralPath $root -Directory -Filter '*.complete' | ForEach-Object { $_.FullName } | Where-Object { $_ -notin $before })
     if ($new.Count -ne 1) { throw 'Could not identify exactly one new completed backup' }
     & (Join-Path $PSScriptRoot 'upload-backup-r2.ps1') -BackupDirectory $new[0]
     if ($LASTEXITCODE -and $LASTEXITCODE -ne 0) { throw 'R2 upload verification failed' }
