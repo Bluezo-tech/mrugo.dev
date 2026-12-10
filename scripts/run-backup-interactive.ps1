@@ -54,8 +54,15 @@ try {
   $env:PGSSLMODE = 'verify-full'
   $env:PGSSLROOTCERT = $ca
   $env:PGCONNECT_TIMEOUT = '10'
-  $probe = & $psql --no-psqlrc --no-password --tuples-only --no-align --command 'select 1' 2>&1 | Out-String
-  if ($LASTEXITCODE -ne 0) {
+  # Windows PowerShell 5.1 turns native stderr into a terminating error under
+  # Stop. Capture it privately and print only a classified, redacted outcome.
+  $previousErrorAction = $ErrorActionPreference
+  $ErrorActionPreference = 'Continue'
+  try {
+    $probe = & $psql --no-psqlrc --no-password --tuples-only --no-align --command 'select 1' 2>&1 | Out-String
+    $probeExit = $LASTEXITCODE
+  } finally { $ErrorActionPreference = $previousErrorAction }
+  if ($probeExit -ne 0) {
     if ($probe -match 'password authentication failed') { throw 'Database password rejected; no export attempted' }
     if ($probe -match 'certificate|SSL error') { throw 'Database TLS validation failed; no export attempted' }
     throw 'Database connection check failed; no export attempted'
