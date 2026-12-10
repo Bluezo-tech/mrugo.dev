@@ -39,15 +39,11 @@ function Read-Private([string]$prompt) {
   finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($pointer) }
 }
 
-Write-Output 'Use only the saved production credentials. Input is masked and is not written to a file.'
-$hostName = (Read-Host 'Session pooler host').Trim()
-$port = (Read-Host 'Session pooler port').Trim()
-$database = (Read-Host 'Database name').Trim()
-$user = (Read-Host 'Session pooler user').Trim()
-if ($hostName -notmatch '^[a-z0-9.-]+\.pooler\.supabase\.com$' -or $port -ne '5432' -or
-    $database -ne 'postgres' -or $user -ne "postgres.$project") {
-  throw 'Connection parameters do not match the confirmed project Session pooler'
-}
+Write-Output 'Using the confirmed mrugo production Session pooler. Secret input is masked and is not written to a file.'
+$hostName = 'aws-0-eu-west-1.pooler.supabase.com'
+$port = '5432'
+$database = 'postgres'
+$user = "postgres.$project"
 $dbPassword = Read-Private 'Existing database password'
 try {
   $env:PGHOST = $hostName
